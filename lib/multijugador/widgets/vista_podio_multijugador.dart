@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../niveles/catalogo_niveles.dart';
 import '../../rankings/vistas/dialogo_rankings.dart';
 import '../../region.dart';
+import '../../widgets/mesa_madera_tablero.dart';
 import '../dominio/estado_sala_multijugador.dart';
 import '../dominio/estados_jugador_sala.dart';
 import '../dominio/jugador_multijugador.dart';
@@ -104,53 +105,53 @@ class VistaPodioMultijugador extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               if (esYo && sala.misValoresTablero.isNotEmpty)
-                Container(
+                SizedBox(
                   width: 196,
                   height: 196,
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.blueGrey.shade50,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.blueGrey.shade200),
-                  ),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      crossAxisSpacing: 2,
-                      mainAxisSpacing: 2,
+                  child: MesaMaderaTablero(
+                    margin: EdgeInsets.zero,
+                    paddingExterior: 6,
+                    paddingCavidad: 3.5,
+                    radioBorde: 16,
+                    child: GridView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 7,
+                        crossAxisSpacing: 2,
+                        mainAxisSpacing: 2,
+                      ),
+                      itemCount: 49,
+                      itemBuilder: (_, idx) {
+                        final f = idx ~/ 7;
+                        final c = idx % 7;
+                        final coord = Coordenada(f, c);
+                        final celda = tablero.celdas[coord];
+                        final color = celda?.region.tipo.color ?? Colors.grey;
+                        final val = sala.misValoresTablero[PosicionMapa(f, c)];
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: val != null
+                                ? color
+                                : color.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(3.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: val != null
+                              ? Text(
+                                  '$val',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w900,
+                                    color: color.computeLuminance() > 0.45
+                                        ? Colors.black87
+                                        : Colors.white,
+                                  ),
+                                )
+                              : null,
+                        );
+                      },
                     ),
-                    itemCount: 49,
-                    itemBuilder: (_, idx) {
-                      final f = idx ~/ 7;
-                      final c = idx % 7;
-                      final coord = Coordenada(f, c);
-                      final celda = tablero.celdas[coord];
-                      final color = celda?.region.tipo.color ?? Colors.grey;
-                      final val = sala.misValoresTablero[PosicionMapa(f, c)];
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: val != null
-                              ? color
-                              : color.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(3.5),
-                        ),
-                        alignment: Alignment.center,
-                        child: val != null
-                            ? Text(
-                                '$val',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  color: color.computeLuminance() > 0.45
-                                      ? Colors.black87
-                                      : Colors.white,
-                                ),
-                              )
-                            : null,
-                      );
-                    },
                   ),
                 )
               else

@@ -42,7 +42,13 @@ class AplicacionBrilliant extends StatelessWidget {
           title: 'Brilliant',
           theme: ThemeData(
             useMaterial3: true,
-            scaffoldBackgroundColor: const Color(0xFFF1F5F9),
+            scaffoldBackgroundColor: const Color(0xFF97D6DC),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFF97D6DC),
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              foregroundColor: Color(0xFF0F172A),
+            ),
           ),
           home: pantallaInicial ?? const _EnrutadorRaizAuth(),
         ),

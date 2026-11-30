@@ -98,7 +98,11 @@ class _PantallaLobbyMultijugadorState extends State<PantallaLobbyMultijugador> {
               _confirmarSalirLobby(context);
             },
             child: Scaffold(
+            backgroundColor: const Color(0xFF97D6DC),
             appBar: AppBar(
+              backgroundColor: const Color(0xFF97D6DC),
+              elevation: 0,
+              scrolledUnderElevation: 0,
               title: Text(
                 enSala ? 'Sala ${state.sala.codigoSala}' : 'Multijugador',
                 style: const TextStyle(fontWeight: FontWeight.w900),

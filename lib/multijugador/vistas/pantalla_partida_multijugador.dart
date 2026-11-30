@@ -8,6 +8,7 @@ import '../../casilla_juego.dart';
 import '../../region.dart';
 import '../../widget_dado.dart';
 import '../../widgets/dialogo_como_jugar.dart';
+import '../../widgets/mesa_madera_tablero.dart';
 import '../../widgets/selector_valor_inicial_sheet.dart';
 import '../bloc/partida_multijugador_bloc.dart';
 import '../bloc/partida_multijugador_estado.dart';
@@ -245,7 +246,11 @@ class _PantallaPartidaMultijugadorState
             _intentarConceder(context);
           },
           child: Scaffold(
+          backgroundColor: const Color(0xFF97D6DC),
           appBar: AppBar(
+            backgroundColor: const Color(0xFF97D6DC),
+            elevation: 0,
+            scrolledUnderElevation: 0,
             title: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -425,37 +430,11 @@ class _PantallaPartidaMultijugadorState
                     height: esCompacta ? 265 : null,
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: Container(
+                      child: MesaMaderaTablero(
                         margin: const EdgeInsets.symmetric(
-                            horizontal: 12.0, vertical: 3.0),
-                        padding: const EdgeInsets.all(6.0),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF1E293B),
-                              Color(0xFF0F172A),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: const Color(0xFF334155),
-                            width: 2.0,
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0xFF020617),
-                              offset: Offset(0, 3.5),
-                              blurRadius: 0,
-                            ),
-                            BoxShadow(
-                              color: Color(0x33000000),
-                              blurRadius: 10,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
+                            horizontal: 12.0, vertical: 2.5),
+                        paddingExterior: 7.0,
+                        paddingCavidad: 4.0,
                         child: _construirCuadriculaEstrellas(context, state),
                       ),
                     ),
@@ -717,37 +696,11 @@ class _PantallaPartidaMultijugadorState
                     height: esCompacta ? 265 : null,
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: Container(
+                      child: MesaMaderaTablero(
                         margin: const EdgeInsets.symmetric(
                             horizontal: 12.0, vertical: 2.5),
-                        padding: const EdgeInsets.all(6.0),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF1E293B),
-                              Color(0xFF0F172A),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: const Color(0xFF334155),
-                            width: 2.0,
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0xFF020617),
-                              offset: Offset(0, 3.5),
-                              blurRadius: 0,
-                            ),
-                            BoxShadow(
-                              color: Color(0x33000000),
-                              blurRadius: 10,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
+                        paddingExterior: 7.0,
+                        paddingCavidad: 4.0,
                         child: _construirCuadriculaJuego(context, state),
                       ),
                     ),

@@ -19,6 +19,7 @@ import 'juego_estado.dart';
 import 'widgets/panel_puntuacion.dart';
 import 'widgets/banner_instruccion.dart';
 import 'widgets/dialogo_como_jugar.dart';
+import 'widgets/mesa_madera_tablero.dart';
 import 'widgets/panel_dados.dart';
 import 'widgets/selector_valor_inicial_sheet.dart';
 
@@ -402,9 +403,9 @@ class _PantallaJuegoState extends State<PantallaJuego> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFEEF2FF),
+        backgroundColor: const Color(0xFF97D6DC),
         appBar: AppBar(
-          backgroundColor: const Color(0xFFEEF2FF),
+          backgroundColor: const Color(0xFF97D6DC),
           elevation: 0,
           title: Text(
             'Brilliant - ${nivelActivo.nombre}',
@@ -480,37 +481,11 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                       height: esPantallaBaja ? 280 : null,
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Container(
+                        child: MesaMaderaTablero(
                           margin: const EdgeInsets.symmetric(
                               horizontal: 14.0, vertical: 4.0),
-                          padding: const EdgeInsets.all(7.0),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF1E293B),
-                                Color(0xFF0F172A),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: const Color(0xFF334155),
-                              width: 2.2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0xFF020617),
-                                offset: Offset(0, 4),
-                                blurRadius: 0,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                blurRadius: 12,
-                                offset: Offset(0, 7),
-                              ),
-                            ],
-                          ),
+                          paddingExterior: 8.0,
+                          paddingCavidad: 4.5,
                           child: GridView.builder(
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
@@ -714,9 +689,9 @@ class _PantallaJuegoState extends State<PantallaJuego> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFEEF2FF),
+        backgroundColor: const Color(0xFF97D6DC),
         appBar: AppBar(
-          backgroundColor: const Color(0xFFEEF2FF),
+          backgroundColor: const Color(0xFF97D6DC),
           elevation: 0,
           title: Text(
             'Brilliant - ${nivelActivo.nombre}',
@@ -802,37 +777,11 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                       height: esPantallaBaja ? 290 : null,
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Container(
+                        child: MesaMaderaTablero(
                           margin: const EdgeInsets.symmetric(
                               horizontal: 14.0, vertical: 4.0),
-                          padding: const EdgeInsets.all(7.0),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF1E293B),
-                                Color(0xFF0F172A),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: const Color(0xFF334155),
-                              width: 2.2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0xFF020617),
-                                offset: Offset(0, 4),
-                                blurRadius: 0,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                blurRadius: 12,
-                                offset: Offset(0, 7),
-                              ),
-                            ],
-                          ),
+                          paddingExterior: 8.0,
+                          paddingCavidad: 4.5,
                           child: GridView.builder(
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:

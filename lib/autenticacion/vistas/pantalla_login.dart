@@ -195,75 +195,109 @@ class _PantallaLoginState extends State<PantallaLogin>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: SafeArea(
-        child: BlocConsumer<AuthBloc, AuthEstado>(
-          listener: (context, state) {
-            if (state is AuthNoAutenticado) {
-              _mostrarMensajeEstado(state);
-            }
-          },
-          builder: (context, state) {
-            final estaCargando = state is AuthCargando;
+      backgroundColor: const Color(0xFF97D6DC),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/imagenes/pantalla_login.webp',
+              key: const Key('imagen_fondo_login'),
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomRight,
+              errorBuilder: (_, __, ___) => const ColoredBox(
+                color: Color(0xFF97D6DC),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: BlocConsumer<AuthBloc, AuthEstado>(
+              listener: (context, state) {
+                if (state is AuthNoAutenticado) {
+                  _mostrarMensajeEstado(state);
+                }
+              },
+              builder: (context, state) {
+                final estaCargando = state is AuthCargando;
 
-            return Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Header con logo y título
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
+                return Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 20),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Header con logo y título
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.22),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.casino,
-                          color: Colors.amber,
-                          size: 44,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Brilliant',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.5,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Juego oficial de tablero y lógica de dados',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.blueGrey.shade600,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
+                            child: const Icon(
+                              Icons.casino,
+                              color: Colors.amber,
+                              size: 44,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Brilliant',
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5,
+                              color: Color(0xFF0F172A),
+                              shadows: [
+                                Shadow(
+                                  color: Colors.white70,
+                                  offset: Offset(0, 1.5),
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Text(
+                              'Juego oficial de tablero y lógica de dados',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: Color(0xFF0F172A),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
 
-                      // Tarjeta de Auth con Tabs
-                      Card(
-                        elevation: 3,
-                        shadowColor: Colors.black.withValues(alpha: 0.08),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          side: BorderSide(color: Colors.blueGrey.shade100),
-                        ),
+                          // Tarjeta de Auth con Tabs
+                          Card(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            elevation: 6,
+                            shadowColor: Colors.black.withValues(alpha: 0.18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                width: 1.5,
+                              ),
+                            ),
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(
@@ -338,6 +372,8 @@ class _PantallaLoginState extends State<PantallaLogin>
             );
           },
         ),
+      ),
+        ],
       ),
     );
   }

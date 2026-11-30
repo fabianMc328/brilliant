@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../niveles/nivel_definicion.dart';
 import '../../region.dart';
 import '../../tablero.dart';
+import '../../widgets/mesa_madera_tablero.dart';
 
 /// Miniatura 7x7 de solo lectura para previsualizar el mapa compartido o resaltar una región concreta.
 class MiniaturaMapaMultijugador extends StatelessWidget {
@@ -28,30 +29,16 @@ class MiniaturaMapaMultijugador extends StatelessWidget {
     final estrellas = nivel.casillasIniciales.toSet();
     final tamanoEstrella = (tamano / 9.5).clamp(5.0, 14.0);
 
-    return Container(
+    return SizedBox(
       width: tamano,
       height: tamano,
-      padding: const EdgeInsets.all(3.0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1E293B),
-            Color(0xFF0F172A),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: const Color(0xFF334155), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xFF020617),
-            offset: Offset(0, 2.5),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      child: GridView.builder(
+      child: MesaMaderaTablero(
+        margin: EdgeInsets.zero,
+        paddingExterior: (tamano * 0.055).clamp(2.5, 6.0),
+        paddingCavidad: (tamano * 0.03).clamp(1.5, 4.0),
+        radioBorde: (tamano * 0.16).clamp(10.0, 18.0),
+        mostrarRemaches: tamano >= 100,
+        child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 7,
@@ -94,6 +81,7 @@ class MiniaturaMapaMultijugador extends StatelessWidget {
                 : null,
           );
         },
+      ),
       ),
     );
   }

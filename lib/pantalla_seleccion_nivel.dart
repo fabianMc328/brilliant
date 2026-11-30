@@ -7,6 +7,7 @@ import 'niveles/nivel_definicion.dart';
 import 'pantalla_juego.dart';
 import 'rankings/infraestructura/servicio_rankings.dart';
 import 'region.dart';
+import 'widgets/mesa_madera_tablero.dart';
 
 // Pantalla para elegir el nivel antes de jugar.
 class PantallaSeleccionNivel extends StatefulWidget {
@@ -39,7 +40,7 @@ class _PantallaSeleccionNivelState extends State<PantallaSeleccionNivel> {
     final niveles = CatalogoNiveles.todos;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF2FF),
+      backgroundColor: const Color(0xFF97D6DC),
       appBar: AppBar(
         title: const Text(
           'Brilliant',
@@ -312,60 +313,47 @@ class _MiniaturaTablero extends StatelessWidget {
     final tablero = nivel.crearTablero();
     final estrellas = nivel.casillasIniciales.toSet();
 
-    return Container(
-      width: 64,
-      height: 64,
-      padding: const EdgeInsets.all(3.0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1E293B),
-            Color(0xFF0F172A),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xFF020617),
-            offset: Offset(0, 2.5),
-            blurRadius: 0,
+    return SizedBox(
+      width: 66,
+      height: 66,
+      child: MesaMaderaTablero(
+        margin: EdgeInsets.zero,
+        paddingExterior: 3.5,
+        paddingCavidad: 2.0,
+        radioBorde: 12,
+        mostrarRemaches: false,
+        child: GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            crossAxisSpacing: 1.2,
+            mainAxisSpacing: 1.2,
           ),
-        ],
-      ),
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7,
-          crossAxisSpacing: 1.2,
-          mainAxisSpacing: 1.2,
-        ),
-        itemCount: 49,
-        itemBuilder: (context, index) {
-          final fila = index ~/ 7;
-          final columna = index % 7;
-          final coord = Coordenada(fila, columna);
-          final celda = tablero.celdas[coord];
-          final color = celda?.region.tipo.color ?? Colors.grey;
-          final esEstrella = estrellas.contains(coord);
+          itemCount: 49,
+          itemBuilder: (context, index) {
+            final fila = index ~/ 7;
+            final columna = index % 7;
+            final coord = Coordenada(fila, columna);
+            final celda = tablero.celdas[coord];
+            final color = celda?.region.tipo.color ?? Colors.grey;
+            final esEstrella = estrellas.contains(coord);
 
-          return Container(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(1.8),
-            ),
-            alignment: Alignment.center,
-            child: esEstrella
-                ? const Icon(
-                    Icons.star_rounded,
-                    size: 5.5,
-                    color: Colors.white,
-                  )
-                : null,
-          );
-        },
+            return Container(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(1.8),
+              ),
+              alignment: Alignment.center,
+              child: esEstrella
+                  ? const Icon(
+                      Icons.star_rounded,
+                      size: 5.5,
+                      color: Colors.white,
+                    )
+                  : null,
+            );
+          },
+        ),
       ),
     );
   }
