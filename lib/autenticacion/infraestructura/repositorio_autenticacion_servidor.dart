@@ -179,7 +179,6 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
     Map<String, dynamic>? sesionActiva,
   }) async {
     final respaldadas = ServicioRankings.obtenerCuentasRespaldadasSync(prefs);
-    if (respaldadas.isEmpty && sesionActiva == null) return false;
     try {
       final syncRes = await _clienteHttp.enviar(
         metodo: 'POST',
@@ -214,13 +213,10 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
         rawJson.trim().isEmpty ||
         token == null ||
         token.trim().isEmpty) {
-      final respaldadas = ServicioRankings.obtenerCuentasRespaldadasSync(prefs);
-      if (respaldadas.isNotEmpty) {
-        try {
-          final urlServidor = await _obtenerUrlServidorActiva();
-          await _sincronizarRespaldoConServidor(urlServidor, prefs);
-        } catch (_) {}
-      }
+      try {
+        final urlServidor = await _obtenerUrlServidorActiva();
+        await _sincronizarRespaldoConServidor(urlServidor, prefs);
+      } catch (_) {}
       return null;
     }
 
