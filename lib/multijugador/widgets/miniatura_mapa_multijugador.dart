@@ -31,11 +31,25 @@ class MiniaturaMapaMultijugador extends StatelessWidget {
     return Container(
       width: tamano,
       height: tamano,
-      padding: const EdgeInsets.all(2.5),
+      padding: const EdgeInsets.all(3.0),
       decoration: BoxDecoration(
-        color: Colors.blueGrey.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.blueGrey.shade200, width: 1.2),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1E293B),
+            Color(0xFF0F172A),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFF334155), width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xFF020617),
+            offset: Offset(0, 2.5),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),

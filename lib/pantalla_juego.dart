@@ -402,8 +402,14 @@ class _PantallaJuegoState extends State<PantallaJuego> {
         }
       },
       child: Scaffold(
+        backgroundColor: const Color(0xFFEEF2FF),
         appBar: AppBar(
-          title: Text('Brilliant - ${nivelActivo.nombre}'),
+          backgroundColor: const Color(0xFFEEF2FF),
+          elevation: 0,
+          title: Text(
+            'Brilliant - ${nivelActivo.nombre}',
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
           centerTitle: true,
           leading: Navigator.of(context).canPop()
               ? IconButton(
@@ -474,16 +480,44 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                       height: esPantallaBaja ? 280 : null,
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0, vertical: 4.0),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 14.0, vertical: 4.0),
+                          padding: const EdgeInsets.all(7.0),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF1E293B),
+                                Color(0xFF0F172A),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: const Color(0xFF334155),
+                              width: 2.2,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0xFF020617),
+                                offset: Offset(0, 4),
+                                blurRadius: 0,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 12,
+                                offset: Offset(0, 7),
+                              ),
+                            ],
+                          ),
                           child: GridView.builder(
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 7,
-                              crossAxisSpacing: 4.0,
-                              mainAxisSpacing: 4.0,
+                              crossAxisSpacing: 4.5,
+                              mainAxisSpacing: 4.5,
                             ),
                             itemCount: 49,
                             itemBuilder: (context, index) {
@@ -680,8 +714,14 @@ class _PantallaJuegoState extends State<PantallaJuego> {
         }
       },
       child: Scaffold(
+        backgroundColor: const Color(0xFFEEF2FF),
         appBar: AppBar(
-          title: Text('Brilliant - ${nivelActivo.nombre}'),
+          backgroundColor: const Color(0xFFEEF2FF),
+          elevation: 0,
+          title: Text(
+            'Brilliant - ${nivelActivo.nombre}',
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
           centerTitle: true,
           leading: Navigator.of(context).canPop()
               ? IconButton(
@@ -762,16 +802,44 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                       height: esPantallaBaja ? 290 : null,
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0, vertical: 4.0),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 14.0, vertical: 4.0),
+                          padding: const EdgeInsets.all(7.0),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF1E293B),
+                                Color(0xFF0F172A),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: const Color(0xFF334155),
+                              width: 2.2,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0xFF020617),
+                                offset: Offset(0, 4),
+                                blurRadius: 0,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 12,
+                                offset: Offset(0, 7),
+                              ),
+                            ],
+                          ),
                           child: GridView.builder(
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 7,
-                              crossAxisSpacing: 4.0,
-                              mainAxisSpacing: 4.0,
+                              crossAxisSpacing: 4.5,
+                              mainAxisSpacing: 4.5,
                             ),
                             itemCount: 49,
                             itemBuilder: (context, index) {

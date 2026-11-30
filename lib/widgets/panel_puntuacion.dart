@@ -285,12 +285,17 @@ class PanelPuntuacion extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.blueGrey.withValues(alpha: 0.08),
+              color: Colors.blueGrey.shade200,
+              offset: const Offset(0, 3.0),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Colors.blueGrey.withValues(alpha: 0.12),
               blurRadius: 8,
-              offset: const Offset(0, 3),
+              offset: const Offset(0, 4),
             ),
           ],
-          border: Border.all(color: Colors.blueGrey.shade100, width: 1.2),
+          border: Border.all(color: Colors.blueGrey.shade200, width: 1.5),
         ),
         child: Column(
           children: [

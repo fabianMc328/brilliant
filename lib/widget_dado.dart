@@ -50,13 +50,33 @@ class _WidgetDadoState extends State<WidgetDado>
   }
 
   Widget _construirPuntos() {
-    // Patrón clásico de puntos de dados (1 al 6)
+    final esAzul = widget.esNumeroAColocar;
+    final esAmbar = !esAzul && widget.seleccionado;
+    final colorPrincipal = esAzul
+        ? const Color(0xFF1E3A8A)
+        : (esAmbar ? const Color(0xFF78350F) : const Color(0xFF0F172A));
+    final colorCentro = esAzul
+        ? const Color(0xFF1D4ED8)
+        : (esAmbar ? const Color(0xFF92400E) : const Color(0xFF334155));
+
+    // Punto con efecto hundido 3D (inset pip)
     final punto = Container(
-      width: widget.tamano * 0.16,
-      height: widget.tamano * 0.16,
+      width: widget.tamano * 0.17,
+      height: widget.tamano * 0.17,
       decoration: BoxDecoration(
-        color: widget.esNumeroAColocar ? Colors.blue.shade900 : Colors.black87,
         shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: const Alignment(0.25, 0.25),
+          radius: 0.85,
+          colors: [colorCentro, colorPrincipal],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.7),
+            offset: const Offset(0, 0.8),
+            blurRadius: 0.5,
+          ),
+        ],
       ),
     );
 
@@ -119,14 +139,49 @@ class _WidgetDadoState extends State<WidgetDado>
 
   @override
   Widget build(BuildContext context) {
+    final esAzul = widget.esNumeroAColocar;
+    final esAmbar = !esAzul && widget.seleccionado;
+
+    final List<Color> coloresCara = esAzul
+        ? [
+            const Color(0xFFEFF6FF),
+            const Color(0xFFDBEAFE),
+            const Color(0xFFBFDBFE),
+          ]
+        : (esAmbar
+            ? [
+                const Color(0xFFFFFBEB),
+                const Color(0xFFFEF3C7),
+                const Color(0xFFFDE68A),
+              ]
+            : [
+                const Color(0xFFFFFFFF),
+                const Color(0xFFF8FAFC),
+                const Color(0xFFE2E8F0),
+              ]);
+
+    final Color colorBorde = esAzul
+        ? const Color(0xFF2563EB)
+        : (esAmbar ? const Color(0xFFD97706) : const Color(0xFFCBD5E1));
+
+    final Color colorLabio3D = esAzul
+        ? const Color(0xFF1D4ED8)
+        : (esAmbar ? const Color(0xFFB45309) : const Color(0xFF94A3B8));
+
     return AnimatedBuilder(
       animation: _controladorGiro,
       builder: (context, child) {
         final t = _controladorGiro.value;
-        final escala = 1.0 + 0.13 * math.sin(t * math.pi);
-        final angulo = math.sin(t * math.pi * 2) * 0.12;
-        return Transform.rotate(
-          angle: angulo,
+        final escala = 1.0 + 0.15 * math.sin(t * math.pi);
+        final anguloZ = math.sin(t * math.pi * 2) * 0.16;
+        final anguloX = math.sin(t * math.pi) * 0.25;
+        final matriz = Matrix4.identity()
+          ..setEntry(3, 2, 0.002)
+          ..rotateX(anguloX)
+          ..rotateZ(anguloZ);
+        return Transform(
+          alignment: Alignment.center,
+          transform: matriz,
           child: Transform.scale(
             scale: escala,
             child: child,
@@ -140,29 +195,68 @@ class _WidgetDadoState extends State<WidgetDado>
           duration: const Duration(milliseconds: 250),
           width: widget.tamano,
           height: widget.tamano,
-          padding: EdgeInsets.all(widget.tamano * 0.18),
           decoration: BoxDecoration(
-            color: widget.esNumeroAColocar ? Colors.blue.shade50 : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: coloresCara,
+            ),
+            borderRadius: BorderRadius.circular(15),
             border: Border.all(
-              color: widget.esNumeroAColocar
-                  ? Colors.blue.shade600
-                  : (widget.seleccionado
-                      ? Colors.amber.shade700
-                      : Colors.grey.shade300),
-              width: widget.esNumeroAColocar || widget.seleccionado ? 3.0 : 1.5,
+              color: colorBorde,
+              width: esAzul || esAmbar ? 2.6 : 1.8,
             ),
             boxShadow: [
+              // Labio inferior sólido que da grosor de dado 3D
               BoxShadow(
-                color: widget.esNumeroAColocar
-                    ? Colors.blue.withValues(alpha: 0.35)
-                    : Colors.black.withValues(alpha: 0.12),
-                blurRadius: widget.esNumeroAColocar ? 10 : 6,
-                offset: const Offset(0, 3),
+                color: colorLabio3D,
+                offset: const Offset(0, 3.2),
+                blurRadius: 0,
+              ),
+              BoxShadow(
+                color: esAzul
+                    ? Colors.blue.withValues(alpha: 0.38)
+                    : (esAmbar
+                        ? Colors.amber.withValues(alpha: 0.38)
+                        : Colors.black.withValues(alpha: 0.18)),
+                blurRadius: esAzul || esAmbar ? 10 : 6,
+                offset: const Offset(0, 4.5),
               ),
             ],
           ),
-          child: _construirPuntos(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Reflejo especular de laca en la parte superior del dado
+              Positioned(
+                top: 2,
+                left: 4,
+                right: 4,
+                height: widget.tamano * 0.22,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(11),
+                      ),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.85),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(widget.tamano * 0.18),
+                child: _construirPuntos(),
+              ),
+            ],
+          ),
         ),
       ),
     );

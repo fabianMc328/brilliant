@@ -73,19 +73,37 @@ class CasillaJuego extends StatelessWidget {
     }
   }
 
+  LinearGradient _obtenerGradienteFondo(Color base) {
+    final hsl = HSLColor.fromColor(base);
+    final arriba = hsl
+        .withLightness((hsl.lightness + 0.12).clamp(0.22, 0.78))
+        .withSaturation((hsl.saturation + 0.08).clamp(0.0, 1.0))
+        .toColor();
+    final abajo = hsl
+        .withLightness((hsl.lightness - 0.08).clamp(0.10, 0.62))
+        .withSaturation((hsl.saturation + 0.12).clamp(0.0, 1.0))
+        .toColor();
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [arriba, base, abajo],
+      stops: const [0.0, 0.52, 1.0],
+    );
+  }
+
   Color _obtenerColorTexto(Color colorFondo) {
-    return colorFondo.computeLuminance() > 0.45 ? Colors.black87 : Colors.white;
+    return colorFondo.computeLuminance() > 0.50 ? const Color(0xFF0F172A) : Colors.white;
   }
 
   Color _obtenerColorBorde() {
     if (esAnclaSeleccionada) {
-      return Colors.amber.shade500;
+      return Colors.amber.shade400;
     }
     if (esLugarValido) {
-      return const Color(0xFF10B981);
+      return const Color(0xFF34D399);
     }
     if (esAnclaElegible) {
-      return Colors.white.withValues(alpha: 0.95);
+      return Colors.white.withValues(alpha: 0.96);
     }
     if (estado == EstadoCasilla.puntuado) {
       return Colors.amber.shade300;
@@ -95,27 +113,35 @@ class CasillaJuego extends StatelessWidget {
     }
     final hsl = HSLColor.fromColor(colorBase);
     return hsl
-        .withLightness((hsl.lightness - 0.28).clamp(0.08, 0.45))
+        .withLightness((hsl.lightness - 0.24).clamp(0.08, 0.48))
         .toColor();
   }
 
   double _obtenerAnchoBorde() {
     if (esAnclaSeleccionada || esLugarValido) {
-      return 3.5;
-    }
-    if (esAnclaElegible) {
       return 3.2;
     }
-    return anchoBorde;
+    if (esAnclaElegible) {
+      return 2.8;
+    }
+    if (estado == EstadoCasilla.puntuado) {
+      return 2.6;
+    }
+    return 2.2;
   }
 
   List<BoxShadow> _obtenerSombras() {
     if (esAnclaSeleccionada) {
       return [
         BoxShadow(
-          color: Colors.amber.withValues(alpha: 0.85),
+          color: Colors.amber.withValues(alpha: 0.9),
           blurRadius: 10.0,
-          spreadRadius: 2.0,
+          spreadRadius: 1.8,
+        ),
+        const BoxShadow(
+          color: Color(0x66000000),
+          offset: Offset(0, 2.5),
+          blurRadius: 0,
         ),
       ];
     }
@@ -123,25 +149,44 @@ class CasillaJuego extends StatelessWidget {
       return [
         BoxShadow(
           color: const Color(0xFF34D399).withValues(alpha: 0.9),
-          blurRadius: 12.0,
-          spreadRadius: 2.5,
+          blurRadius: 11.0,
+          spreadRadius: 2.0,
+        ),
+        const BoxShadow(
+          color: Color(0xFF065F46),
+          offset: Offset(0, 2.5),
+          blurRadius: 0,
         ),
       ];
     }
     if (esAnclaElegible) {
       return [
         BoxShadow(
-          color: Colors.amber.withValues(alpha: 0.55),
+          color: Colors.amber.withValues(alpha: 0.65),
           blurRadius: 8.0,
-          spreadRadius: 1.2,
+          spreadRadius: 1.4,
+        ),
+        const BoxShadow(
+          color: Color(0x55000000),
+          offset: Offset(0, 2.5),
+          blurRadius: 0,
         ),
       ];
     }
-    return const [
+    final hsl = HSLColor.fromColor(colorBase);
+    final colorLabio3D = hsl
+        .withLightness((hsl.lightness - 0.34).clamp(0.05, 0.30))
+        .toColor();
+    return [
       BoxShadow(
-        color: Color(0x1A000000),
+        color: colorLabio3D,
+        offset: const Offset(0, 2.5),
+        blurRadius: 0,
+      ),
+      const BoxShadow(
+        color: Color(0x38000000),
         blurRadius: 4.0,
-        offset: Offset(0, 2),
+        offset: Offset(0, 3),
       ),
     ];
   }
@@ -152,6 +197,7 @@ class CasillaJuego extends StatelessWidget {
     double bordeAncho,
   ) {
     if (valor != null) {
+      final esTextoClaro = colorTexto == Colors.white;
       return AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         transitionBuilder: (child, animation) => ScaleTransition(
@@ -165,13 +211,22 @@ class CasillaJuego extends StatelessWidget {
           key: ValueKey<int>(valor!),
           fit: BoxFit.scaleDown,
           child: Padding(
-            padding: EdgeInsets.all(bordeAncho + 2.0),
+            padding: EdgeInsets.all(bordeAncho + 1.5),
             child: Text(
               '$valor',
               style: TextStyle(
                 color: colorTexto,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
                 fontSize: 32.0,
+                shadows: [
+                  Shadow(
+                    color: esTextoClaro
+                        ? Colors.black.withValues(alpha: 0.45)
+                        : Colors.white.withValues(alpha: 0.55),
+                    offset: const Offset(0, 1.8),
+                    blurRadius: 2.5,
+                  ),
+                ],
               ),
             ),
           ),
@@ -228,13 +283,40 @@ class CasillaJuego extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: fondo,
-          borderRadius: BorderRadius.circular(8.0),
+          gradient: _obtenerGradienteFondo(fondo),
+          borderRadius: BorderRadius.circular(9.0),
           border: Border.all(color: bordeEfectivo, width: bordeAncho),
           boxShadow: _obtenerSombras(),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // Brillo especular superior estilo ficha 3D de resina (Block Blast / Sagrada)
+            Positioned(
+              top: 1.5,
+              left: 3.0,
+              right: 3.0,
+              height: 6.0,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(6.0),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(
+                          alpha: estado == EstadoCasilla.puntuado ? 0.50 : 0.34,
+                        ),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             if (tieneContornoRegion)
               CustomPaint(
                 painter: _PintorContornoRegion(
@@ -242,7 +324,7 @@ class CasillaJuego extends StatelessWidget {
                   inferior: bordeInferiorRegion,
                   izquierdo: bordeIzquierdoRegion,
                   derecho: bordeDerechoRegion,
-                  color: Colors.black.withValues(alpha: 0.28),
+                  color: Colors.white.withValues(alpha: 0.42),
                 ),
               ),
             Center(

@@ -39,6 +39,7 @@ class _PantallaSeleccionNivelState extends State<PantallaSeleccionNivel> {
     final niveles = CatalogoNiveles.todos;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFEEF2FF),
       appBar: AppBar(
         title: const Text(
           'Brilliant',
@@ -153,14 +154,30 @@ class _TarjetaNivel extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              colorDif.withValues(alpha: 0.06),
+            ],
+          ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.blueGrey.shade100, width: 1.5),
+          border: Border.all(
+            color: colorDif.withValues(alpha: 0.45),
+            width: 1.8,
+          ),
           boxShadow: [
+            // Bisel inferior 3D estilo juego móvil (Duolingo / Plato)
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: colorDif.withValues(alpha: 0.35),
+              offset: const Offset(0, 3.5),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -284,7 +301,7 @@ class _TarjetaNivel extends StatelessWidget {
   }
 }
 
-// Dibuja el mini mapa de 7x7 en chiquito.
+// Dibuja el mini mapa de 7x7 con marco oscuro 3D tipo tablero físico.
 class _MiniaturaTablero extends StatelessWidget {
   final NivelDefinicion nivel;
 
@@ -293,22 +310,37 @@ class _MiniaturaTablero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tablero = nivel.crearTablero();
+    final estrellas = nivel.casillasIniciales.toSet();
 
     return Container(
       width: 64,
       height: 64,
-      padding: const EdgeInsets.all(2.5),
+      padding: const EdgeInsets.all(3.0),
       decoration: BoxDecoration(
-        color: Colors.blueGrey.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.blueGrey.shade200, width: 1.2),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1E293B),
+            Color(0xFF0F172A),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF334155), width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xFF020617),
+            offset: Offset(0, 2.5),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 7,
-          crossAxisSpacing: 1.0,
-          mainAxisSpacing: 1.0,
+          crossAxisSpacing: 1.2,
+          mainAxisSpacing: 1.2,
         ),
         itemCount: 49,
         itemBuilder: (context, index) {
@@ -317,12 +349,21 @@ class _MiniaturaTablero extends StatelessWidget {
           final coord = Coordenada(fila, columna);
           final celda = tablero.celdas[coord];
           final color = celda?.region.tipo.color ?? Colors.grey;
+          final esEstrella = estrellas.contains(coord);
 
           return Container(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(1.5),
+              borderRadius: BorderRadius.circular(1.8),
             ),
+            alignment: Alignment.center,
+            child: esEstrella
+                ? const Icon(
+                    Icons.star_rounded,
+                    size: 5.5,
+                    color: Colors.white,
+                  )
+                : null,
           );
         },
       ),

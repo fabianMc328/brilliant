@@ -353,17 +353,29 @@ class _TarjetaModoJuego extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              colorAcento.withValues(alpha: 0.06),
+            ],
+          ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: colorAcento.withValues(alpha: 0.35),
-            width: 1.5,
+            color: colorAcento.withValues(alpha: 0.45),
+            width: 1.8,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: colorAcento.withValues(alpha: 0.32),
+              offset: const Offset(0, 3.5),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -373,10 +385,24 @@ class _TarjetaModoJuego extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: colorAcento.withValues(alpha: 0.12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    colorAcento.withValues(alpha: 0.85),
+                    colorAcento,
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: colorAcento.withValues(alpha: 0.35),
+                    offset: const Offset(0, 2.5),
+                    blurRadius: 6,
+                  ),
+                ],
               ),
-              child: Icon(icono, color: colorAcento, size: 28),
+              child: Icon(icono, color: Colors.white, size: 28),
             ),
             const SizedBox(width: 14),
             Expanded(

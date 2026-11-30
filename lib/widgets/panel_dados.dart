@@ -37,15 +37,22 @@ class PanelDados extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: state.debeTirarDados
-              ? Border.all(color: Colors.amber.shade400, width: 2)
-              : null,
+              ? Border.all(color: Colors.amber.shade500, width: 2.2)
+              : Border.all(color: Colors.blueGrey.shade200, width: 1.5),
           boxShadow: [
             BoxShadow(
               color: state.debeTirarDados
-                  ? Colors.amber.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.06),
+                  ? Colors.amber.shade700
+                  : Colors.blueGrey.shade200,
+              offset: const Offset(0, 3.5),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: state.debeTirarDados
+                  ? Colors.amber.withValues(alpha: 0.22)
+                  : Colors.black.withValues(alpha: 0.08),
               blurRadius: 10,
-              offset: const Offset(0, 3),
+              offset: const Offset(0, 5),
             )
           ],
         ),

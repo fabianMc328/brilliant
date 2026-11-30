@@ -425,9 +425,37 @@ class _PantallaPartidaMultijugadorState
                     height: esCompacta ? 265 : null,
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14.0, vertical: 4.0),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 12.0, vertical: 3.0),
+                        padding: const EdgeInsets.all(6.0),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF1E293B),
+                              Color(0xFF0F172A),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: const Color(0xFF334155),
+                            width: 2.0,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0xFF020617),
+                              offset: Offset(0, 3.5),
+                              blurRadius: 0,
+                            ),
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 10,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
                         child: _construirCuadriculaEstrellas(context, state),
                       ),
                     ),
@@ -689,9 +717,37 @@ class _PantallaPartidaMultijugadorState
                     height: esCompacta ? 265 : null,
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14.0, vertical: 3.0),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 12.0, vertical: 2.5),
+                        padding: const EdgeInsets.all(6.0),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF1E293B),
+                              Color(0xFF0F172A),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: const Color(0xFF334155),
+                            width: 2.0,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0xFF020617),
+                              offset: Offset(0, 3.5),
+                              blurRadius: 0,
+                            ),
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 10,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
                         child: _construirCuadriculaJuego(context, state),
                       ),
                     ),
