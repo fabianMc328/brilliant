@@ -173,6 +173,38 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
     });
   }
 
+  Future<bool> _sincronizarRespaldoConServidor(
+    String urlServidor,
+    SharedPreferences prefs, {
+    Map<String, dynamic>? sesionActiva,
+  }) async {
+    final respaldadas = ServicioRankings.obtenerCuentasRespaldadasSync(prefs);
+    if (respaldadas.isEmpty && sesionActiva == null) return false;
+    try {
+      final syncRes = await _clienteHttp.enviar(
+        metodo: 'POST',
+        urlWsOBaseHttp: urlServidor,
+        ruta: '/rankings/sincronizar',
+        cuerpoJson: {
+          'cuentas': respaldadas,
+          if (sesionActiva != null) 'sesionActiva': sesionActiva,
+        },
+        timeout: _timeoutPeticion,
+      );
+      if (syncRes.statusCode == 200) {
+        final listaServidor = syncRes.datos['respaldoCuentas'];
+        if (listaServidor is List) {
+          await ServicioRankings.guardarListaRespaldoCuentas(
+            listaServidor,
+            preferences: prefs,
+          );
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   @override
   Future<Usuario?> obtenerUsuarioSesion() async {
     final prefs = await _obtenerPrefs();
@@ -182,6 +214,13 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
         rawJson.trim().isEmpty ||
         token == null ||
         token.trim().isEmpty) {
+      final respaldadas = ServicioRankings.obtenerCuentasRespaldadasSync(prefs);
+      if (respaldadas.isNotEmpty) {
+        try {
+          final urlServidor = await _obtenerUrlServidorActiva();
+          await _sincronizarRespaldoConServidor(urlServidor, prefs);
+        } catch (_) {}
+      }
       return null;
     }
 
@@ -215,33 +254,25 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
     // Si el contenedor gratuito de Render despertó de inactividad en 0, re-hidratar
     // las cuentas respaldadas en SharedPreferences y restaurar la sesión activa.
     if (respuesta.statusCode == 401) {
-      final respaldadas = ServicioRankings.obtenerCuentasRespaldadasSync(prefs);
-      if (respaldadas.isNotEmpty) {
+      final restaurado = await _sincronizarRespaldoConServidor(
+        urlServidor,
+        prefs,
+        sesionActiva: {
+          'token': token,
+          'apodo': usuarioLocal.apodo,
+          'dispositivoId': dispId,
+        },
+      );
+      if (restaurado) {
         try {
-          final syncRes = await _clienteHttp.enviar(
-            metodo: 'POST',
+          respuesta = await _clienteHttp.enviar(
+            metodo: 'GET',
             urlWsOBaseHttp: urlServidor,
-            ruta: '/rankings/sincronizar',
-            cuerpoJson: {
-              'cuentas': respaldadas,
-              'sesionActiva': {
-                'token': token,
-                'apodo': usuarioLocal.apodo,
-                'dispositivoId': dispId,
-              },
-            },
+            ruta:
+                '/auth/sesion?dispositivoId=${Uri.encodeQueryComponent(dispId)}',
+            bearerToken: token,
             timeout: _timeoutPeticion,
           );
-          if (syncRes.statusCode == 200) {
-            respuesta = await _clienteHttp.enviar(
-              metodo: 'GET',
-              urlWsOBaseHttp: urlServidor,
-              ruta:
-                  '/auth/sesion?dispositivoId=${Uri.encodeQueryComponent(dispId)}',
-              bearerToken: token,
-              timeout: _timeoutPeticion,
-            );
-          }
         } catch (_) {}
       }
     }
@@ -351,6 +382,11 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
     required Map<String, dynamic> cuerpo,
   }) async {
     final urlServidor = await _obtenerUrlServidorActiva();
+    final prefs = await _obtenerPrefs();
+
+    // Antes de iniciar sesión o registrar, restaurar en el servidor cualquier cuenta
+    // respaldada en SharedPreferences por si Render acaba de despertar de inactividad.
+    await _sincronizarRespaldoConServidor(urlServidor, prefs);
 
     RespuestaHttpAuth respuesta;
     try {
@@ -383,6 +419,7 @@ class RepositorioAutenticacionServidor implements RepositorioAutenticacion {
           respaldoCuenta:
               rawRespaldo is Map<String, dynamic> ? rawRespaldo : null,
         );
+        await _sincronizarRespaldoConServidor(urlServidor, prefs);
         return usuario;
       }
       throw const FalloAutenticacion(

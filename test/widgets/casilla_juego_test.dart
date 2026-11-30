@@ -49,7 +49,6 @@ void main() {
 
       expect(find.text('2'), findsNothing);
       expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-      expect(find.byKey(const Key('preview_dado_casilla_valida')), findsOneWidget);
       expect(find.byType(AnimatedContainer), findsOneWidget);
     });
 

@@ -190,25 +190,12 @@ class CasillaJuego extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              Icons.add_rounded,
-              size: 26.0,
-              color: fondo.computeLuminance() > 0.55
-                  ? const Color(0xFF065F46)
-                  : Colors.white,
-            ),
-            if (valorPreview != null &&
-                valorPreview! >= 1 &&
-                valorPreview! <= 6)
-              Positioned(
-                right: 1.5,
-                bottom: 1.5,
-                child: _MiniDadoPreview(valor: valorPreview!),
-              ),
-          ],
+        child: Icon(
+          Icons.add_rounded,
+          size: 26.0,
+          color: fondo.computeLuminance() > 0.55
+              ? const Color(0xFF065F46)
+              : Colors.white,
         ),
       );
     }
@@ -294,65 +281,6 @@ class CasillaJuego extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Dibuja un mini-dado con puntos (sin usar Text) para previsualizar el valor a colocar.
-class _MiniDadoPreview extends StatelessWidget {
-  final int valor;
-
-  const _MiniDadoPreview({required this.valor});
-
-  @override
-  Widget build(BuildContext context) {
-    final bool arribaIzq = valor >= 2;
-    final bool arribaDer = valor >= 4;
-    final bool medioIzq = valor == 6;
-    final bool centro = valor % 2 == 1;
-    final bool medioDer = valor == 6;
-    final bool abajoIzq = valor >= 4;
-    final bool abajoDer = valor >= 2;
-
-    Widget punto(bool activo) => Container(
-          width: 2.4,
-          height: 2.4,
-          decoration: BoxDecoration(
-            color: activo ? const Color(0xFF065F46) : Colors.transparent,
-            shape: BoxShape.circle,
-          ),
-        );
-
-    return Container(
-      key: const Key('preview_dado_casilla_valida'),
-      width: 13,
-      height: 13,
-      padding: const EdgeInsets.all(1.6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(3.5),
-        border: Border.all(
-          color: const Color(0xFF059669),
-          width: 0.8,
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [punto(arribaIzq), punto(arribaDer)],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [punto(medioIzq), punto(centro), punto(medioDer)],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [punto(abajoIzq), punto(abajoDer)],
-          ),
-        ],
       ),
     );
   }
