@@ -229,62 +229,22 @@ class _PantallaLoginState extends State<PantallaLogin>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Header con logo y título
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.22),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.casino,
-                              color: Colors.amber,
-                              size: 44,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Brilliant',
-                            style: TextStyle(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                              color: Color(0xFF0F172A),
-                              shadows: [
-                                Shadow(
-                                  color: Colors.white70,
-                                  offset: Offset(0, 1.5),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.72),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Text(
-                              'Juego oficial de tablero y lógica de dados',
-                              textAlign: TextAlign.center,
+                          // Logo oficial rediseñado de Brilliant
+                          Image.asset(
+                            'assets/imagenes/logo_brilliant.png',
+                            key: const Key('logo_brilliant_login'),
+                            height: 170,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Text(
+                              'Brilliant',
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
                                 color: Color(0xFF0F172A),
-                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 14),
 
                           // Tarjeta de Auth con Tabs
                           Card(

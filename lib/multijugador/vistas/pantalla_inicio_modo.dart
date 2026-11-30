@@ -207,58 +207,46 @@ class PantallaInicioModo extends StatelessWidget {
                           const SizedBox(height: 14),
                         ],
 
-                        // Logo igual al del login
+                        // Logo oficial rediseñado de Brilliant
                         Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.casino,
-                              color: Colors.amber,
-                              size: 44,
+                          child: Image.asset(
+                            'assets/imagenes/logo_brilliant.png',
+                            key: const Key('logo_brilliant_inicio'),
+                            height: 185,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Text(
+                              'Brilliant',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                                color: Color(0xFF0F172A),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Brilliant',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 34,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.5,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
 
                         // Apartado Modos de juego
                         const Text(
                           'Modos de juego',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF334155),
+                            color: Color(0xFF1E293B),
                             letterSpacing: 0.3,
                           ),
                         ),
                         const SizedBox(height: 12),
 
-                        // Tarjeta Modo Solitario
+                        // Tarjeta Modo Solitario (Azul sólido, sin degradado)
                         _TarjetaModoJuego(
                           keyBoton: const Key('boton_modo_solitario'),
                           icono: Icons.person_rounded,
                           colorAcento: const Color(0xFF2563EB),
+                          colorFondoSolido: const Color(0xFF7CA7E2),
+                          colorBordeSolido: const Color(0xFF4B83D1),
                           etiquetaBadge: '1 Jugador',
                           titulo: 'Modo Solitario',
                           subtitulo:
@@ -273,11 +261,13 @@ class PantallaInicioModo extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
 
-                        // Tarjeta Multijugador
+                        // Tarjeta Multijugador (Verde sólido, sin degradado)
                         _TarjetaModoJuego(
                           keyBoton: const Key('boton_modo_multijugador'),
                           icono: Icons.groups_rounded,
-                          colorAcento: const Color(0xFF059669),
+                          colorAcento: const Color(0xFF0D8A6A),
+                          colorFondoSolido: const Color(0xFF63B8AA),
+                          colorBordeSolido: const Color(0xFF3E9B8C),
                           etiquetaBadge: 'En Vivo',
                           titulo: 'Multijugador (2 a 6 Jugadores)',
                           subtitulo:
@@ -295,11 +285,13 @@ class PantallaInicioModo extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
 
-                        // Tarjeta Tabla de Rankings
+                        // Tarjeta Tabla de Rankings (Tipo dorado sólido, sin degradado)
                         _TarjetaModoJuego(
                           keyBoton: const Key('boton_abrir_rankings'),
                           icono: Icons.emoji_events_rounded,
                           colorAcento: const Color(0xFFD97706),
+                          colorFondoSolido: const Color(0xFFD2BA7E),
+                          colorBordeSolido: const Color(0xFFB89B56),
                           etiquetaBadge: 'Top Global',
                           titulo: 'Tabla de Rankings',
                           subtitulo:
@@ -329,6 +321,8 @@ class _TarjetaModoJuego extends StatelessWidget {
   final Key keyBoton;
   final IconData icono;
   final Color colorAcento;
+  final Color colorFondoSolido;
+  final Color colorBordeSolido;
   final String etiquetaBadge;
   final String titulo;
   final String subtitulo;
@@ -338,6 +332,8 @@ class _TarjetaModoJuego extends StatelessWidget {
     required this.keyBoton,
     required this.icono,
     required this.colorAcento,
+    required this.colorFondoSolido,
+    required this.colorBordeSolido,
     required this.etiquetaBadge,
     required this.titulo,
     required this.subtitulo,
@@ -353,27 +349,20 @@ class _TarjetaModoJuego extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.white,
-              colorAcento.withValues(alpha: 0.06),
-            ],
-          ),
+          color: colorFondoSolido,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: colorAcento.withValues(alpha: 0.45),
+            color: colorBordeSolido,
             width: 1.8,
           ),
           boxShadow: [
             BoxShadow(
-              color: colorAcento.withValues(alpha: 0.32),
+              color: colorBordeSolido.withValues(alpha: 0.55),
               offset: const Offset(0, 3.5),
               blurRadius: 0,
             ),
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
+              color: Colors.black.withValues(alpha: 0.10),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -385,20 +374,13 @@ class _TarjetaModoJuego extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    colorAcento.withValues(alpha: 0.85),
-                    colorAcento,
-                  ],
-                ),
+                color: colorAcento,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: colorAcento.withValues(alpha: 0.35),
+                    color: Colors.black.withValues(alpha: 0.16),
                     offset: const Offset(0, 2.5),
-                    blurRadius: 6,
+                    blurRadius: 5,
                   ),
                 ],
               ),
@@ -423,9 +405,10 @@ class _TarjetaModoJuego extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: colorAcento.withValues(alpha: 0.12),
+                          color: Colors.white.withValues(alpha: 0.36),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -442,10 +425,11 @@ class _TarjetaModoJuego extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitulo,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       height: 1.25,
-                      color: Colors.blueGrey.shade700,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1E293B),
                     ),
                   ),
                 ],
