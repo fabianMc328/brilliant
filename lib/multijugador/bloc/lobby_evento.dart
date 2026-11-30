@@ -24,9 +24,13 @@ class CambiarUrlServidorLobby extends LobbyEvento {
 class SolicitarCrearSala extends LobbyEvento {
   final String apodo;
   final String nivelId;
+  final bool conLimiteTiempo;
+  final bool tableroVisible;
   const SolicitarCrearSala({
     required this.apodo,
     this.nivelId = 'nivel_1',
+    this.conLimiteTiempo = true,
+    this.tableroVisible = false,
   });
 }
 

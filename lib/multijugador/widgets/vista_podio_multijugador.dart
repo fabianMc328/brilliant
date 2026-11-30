@@ -42,6 +42,9 @@ class VistaPodioMultijugador extends StatelessWidget {
     final nivel = CatalogoNiveles.porId(sala.nivelId);
     final tablero = nivel.crearTablero();
     final esYo = jugador.id == sala.miJugadorId;
+    final valoresJugador = (esYo && sala.misValoresTablero.isNotEmpty)
+        ? sala.misValoresTablero
+        : jugador.valoresTablero;
 
     final regionesConquistadas = <String>{};
     final lugaresPorRegion = <String, int>{};
@@ -104,7 +107,7 @@ class VistaPodioMultijugador extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              if (esYo && sala.misValoresTablero.isNotEmpty)
+              if (valoresJugador.isNotEmpty)
                 SizedBox(
                   width: 196,
                   height: 196,
@@ -128,7 +131,7 @@ class VistaPodioMultijugador extends StatelessWidget {
                         final coord = Coordenada(f, c);
                         final celda = tablero.celdas[coord];
                         final color = celda?.region.tipo.color ?? Colors.grey;
-                        final val = sala.misValoresTablero[PosicionMapa(f, c)];
+                        final val = valoresJugador[PosicionMapa(f, c)];
                         return Container(
                           decoration: BoxDecoration(
                             color: val != null

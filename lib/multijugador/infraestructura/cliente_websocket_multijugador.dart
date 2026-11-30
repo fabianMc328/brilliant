@@ -101,6 +101,8 @@ class ClienteWebsocketMultijugador implements RepositorioMultijugador {
   Future<EstadoSalaMultijugador> crearSala({
     required String apodo,
     String nivelId = 'nivel_1',
+    bool conLimiteTiempo = true,
+    bool tableroVisible = false,
   }) async {
     await _limpiarSesionActivaSinCerrarControladores();
     _cerrandoVoluntariamente = false;
@@ -113,6 +115,8 @@ class ClienteWebsocketMultijugador implements RepositorioMultijugador {
         datos: {
           'apodo': apodo,
           'nivelId': nivelId,
+          'conLimiteTiempo': conLimiteTiempo,
+          'tableroVisible': tableroVisible,
         },
       ),
     );

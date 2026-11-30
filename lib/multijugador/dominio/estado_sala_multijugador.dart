@@ -23,6 +23,8 @@ class EstadoSalaMultijugador {
   final List<String> ganadoresIds;
   final MotivoFinPartida? motivoFin;
   final String? mensajeEventoReciente;
+  final bool conLimiteTiempo;
+  final bool tableroVisible;
 
   const EstadoSalaMultijugador({
     required this.codigoSala,
@@ -42,6 +44,8 @@ class EstadoSalaMultijugador {
     this.ganadoresIds = const [],
     this.motivoFin,
     this.mensajeEventoReciente,
+    this.conLimiteTiempo = true,
+    this.tableroVisible = false,
   });
 
   ResumenJugador? get miResumen {
@@ -131,6 +135,8 @@ class EstadoSalaMultijugador {
         'ganadoresIds': ganadoresIds,
         'motivoFin': motivoFin?.name,
         'mensajeEventoReciente': mensajeEventoReciente,
+        'conLimiteTiempo': conLimiteTiempo,
+        'tableroVisible': tableroVisible,
       };
 
   factory EstadoSalaMultijugador.fromJson(Map<String, dynamic> json) {
@@ -179,6 +185,8 @@ class EstadoSalaMultijugador {
       motivoFin:
           MotivoFinPartida.desdeNombreONull(json['motivoFin'] as String?),
       mensajeEventoReciente: json['mensajeEventoReciente'] as String?,
+      conLimiteTiempo: (json['conLimiteTiempo'] as bool?) ?? true,
+      tableroVisible: (json['tableroVisible'] as bool?) ?? false,
     );
   }
 }

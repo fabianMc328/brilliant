@@ -134,8 +134,43 @@ void main() {
 
       expect(find.byKey(const Key('campo_apodo_multijugador')), findsNothing);
       expect(find.text('Jugador1'), findsOneWidget);
+
+      // Verificar los dos marcadores interactivos de configuración de sala y sus ventanas explicativas
+      expect(find.text('Límite de tiempo por ronda'), findsOneWidget);
+      expect(find.text('Tablero visible'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('boton_info_limite_tiempo')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dialogo_info_opcion_sala')), findsOneWidget);
+      expect(
+        find.text(
+          'Al activar esta casilla los jugadores tendrán un límite de 60 segundos para hacer su jugada.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('boton_cerrar_info_opcion')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('boton_info_tablero_visible')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dialogo_info_opcion_sala')), findsOneWidget);
+      expect(
+        find.text(
+          'Al activar esta casilla tú y los demás jugadores podrán visualizar sus tableros en partida.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('boton_cerrar_info_opcion')));
+      await tester.pumpAndSettle();
+
+      // Activar "Tablero visible" antes de crear la sala
+      await tester.tap(find.byKey(const Key('checkbox_tablero_visible_crear')));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('boton_crear_sala')));
       await tester.pumpAndSettle();
+      expect(repo.ultimoConLimiteTiempoCreado, isTrue);
+      expect(repo.ultimoTableroVisibleCreado, isTrue);
 
       // Estamos en la sala con código ABC234 y 1/6 jugadores
       expect(find.byKey(const Key('texto_codigo_sala')), findsOneWidget);
@@ -199,6 +234,7 @@ void main() {
         dado2: 2,
         segundosRestantes: 35,
         metaPuntos: 20,
+        tableroVisible: true,
         misValoresTablero: {const PosicionMapa(1, 2): 4},
         jugadores: _crearSeisJugadores(todosListos: true),
       );
@@ -223,6 +259,16 @@ void main() {
       expect(find.byKey(const Key('barra_marcador_jugadores')), findsOneWidget);
       expect(find.byKey(const Key('barra_tiempo_ronda')), findsOneWidget);
       expect(find.byKey(const Key('barra_progreso_meta_j1')), findsOneWidget);
+
+      // Con tableroVisible=true se puede tocar a un rival en partida y ver su tablero en vivo
+      await tester.tap(find.byKey(const Key('chip_marcador_jugador_j2')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('dialogo_tablero_vivo_j2')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
 
       // Simular reconexión en curso -> aparece banner_reconectando (con spinner animado, usar pump)
       repo.emitirEstadoConexion(

@@ -34,6 +34,8 @@ abstract class RepositorioMultijugador {
   Future<EstadoSalaMultijugador> crearSala({
     required String apodo,
     String nivelId = 'nivel_1',
+    bool conLimiteTiempo = true,
+    bool tableroVisible = false,
   });
 
   /// Se une a una sala existente mediante código de invitación de 6 caracteres.

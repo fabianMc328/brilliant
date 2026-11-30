@@ -29,6 +29,8 @@ class RepositorioMultijugadorFake implements RepositorioMultijugador {
   bool salirFueLlamado = false;
   bool reconectarManualFueLlamado = false;
   bool tirarDadosFueLlamado = false;
+  bool? ultimoConLimiteTiempoCreado;
+  bool? ultimoTableroVisibleCreado;
   int? ultimaRondaPasada;
   (int, PosicionMapa, PosicionMapa, int)? ultimaJugadaEnviada;
   Map<PosicionMapa, int>? ultimasEstrellasConfirmadas;
@@ -77,14 +79,20 @@ class RepositorioMultijugadorFake implements RepositorioMultijugador {
   Future<EstadoSalaMultijugador> crearSala({
     required String apodo,
     String nivelId = 'nivel_1',
+    bool conLimiteTiempo = true,
+    bool tableroVisible = false,
   }) async {
     _lanzarSiHayFallo();
+    ultimoConLimiteTiempoCreado = conLimiteTiempo;
+    ultimoTableroVisibleCreado = tableroVisible;
     emitirEstadoConexion(const EstadoConexionCliente.conectado());
     final estado = EstadoSalaMultijugador(
       codigoSala: 'ABC234',
       miJugadorId: 'j1',
       fase: FaseSala.enLobby,
       nivelId: nivelId,
+      conLimiteTiempo: conLimiteTiempo,
+      tableroVisible: tableroVisible,
       jugadores: [
         ResumenJugador(
           id: 'j1',

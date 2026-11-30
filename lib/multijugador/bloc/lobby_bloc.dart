@@ -91,6 +91,8 @@ class LobbyBloc extends Bloc<LobbyEvento, LobbyEstado> {
       final sala = await _repositorio.crearSala(
         apodo: apodo,
         nivelId: event.nivelId,
+        conLimiteTiempo: event.conLimiteTiempo,
+        tableroVisible: event.tableroVisible,
       );
       emit(
         LobbyEnSalaEspera(

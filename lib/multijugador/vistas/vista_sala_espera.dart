@@ -182,6 +182,107 @@ class VistaSalaEspera extends StatelessWidget {
                                           color: Colors.blueGrey.shade600,
                                         ),
                                       ),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: sala.conLimiteTiempo
+                                                  ? Colors.blue.shade50
+                                                  : Colors.blueGrey.shade50,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: sala.conLimiteTiempo
+                                                    ? Colors.blue.shade200
+                                                    : Colors.blueGrey.shade200,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  sala.conLimiteTiempo
+                                                      ? Icons.timer_outlined
+                                                      : Icons
+                                                          .all_inclusive_rounded,
+                                                  size: 12.5,
+                                                  color: sala.conLimiteTiempo
+                                                      ? Colors.blue.shade800
+                                                      : Colors.blueGrey.shade700,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  sala.conLimiteTiempo
+                                                      ? 'Límite: 60s'
+                                                      : 'Sin límite de tiempo',
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: sala.conLimiteTiempo
+                                                        ? Colors.blue.shade800
+                                                        : Colors
+                                                            .blueGrey.shade700,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: sala.tableroVisible
+                                                  ? Colors.teal.shade50
+                                                  : Colors.blueGrey.shade50,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: sala.tableroVisible
+                                                    ? Colors.teal.shade200
+                                                    : Colors.blueGrey.shade200,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  sala.tableroVisible
+                                                      ? Icons.visibility_rounded
+                                                      : Icons
+                                                          .visibility_off_outlined,
+                                                  size: 12.5,
+                                                  color: sala.tableroVisible
+                                                      ? Colors.teal.shade800
+                                                      : Colors.blueGrey.shade700,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  sala.tableroVisible
+                                                      ? 'Tablero visible'
+                                                      : 'Tablero oculto',
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: sala.tableroVisible
+                                                        ? Colors.teal.shade800
+                                                        : Colors
+                                                            .blueGrey.shade700,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                 ),

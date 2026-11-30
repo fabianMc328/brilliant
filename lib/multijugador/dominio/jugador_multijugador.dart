@@ -1,4 +1,5 @@
 import 'estados_jugador_sala.dart';
+import 'modelos_mapa.dart';
 
 /// Vista pública e inmutable del estado de un jugador dentro de la sala/partida.
 class ResumenJugador {
@@ -12,6 +13,7 @@ class ResumenJugador {
   final int casillasOcupadas;
   final bool confirmoAccionActual;
   final int? segundosReconexionRestantes;
+  final Map<PosicionMapa, int> valoresTablero;
 
   const ResumenJugador({
     required this.id,
@@ -24,6 +26,7 @@ class ResumenJugador {
     this.casillasOcupadas = 0,
     this.confirmoAccionActual = false,
     this.segundosReconexionRestantes,
+    this.valoresTablero = const {},
   });
 
   ResumenJugador copiarCon({
@@ -37,6 +40,7 @@ class ResumenJugador {
     int? casillasOcupadas,
     bool? confirmoAccionActual,
     int? segundosReconexionRestantes,
+    Map<PosicionMapa, int>? valoresTablero,
   }) {
     return ResumenJugador(
       id: id ?? this.id,
@@ -50,6 +54,7 @@ class ResumenJugador {
       confirmoAccionActual: confirmoAccionActual ?? this.confirmoAccionActual,
       segundosReconexionRestantes:
           segundosReconexionRestantes ?? this.segundosReconexionRestantes,
+      valoresTablero: valoresTablero ?? this.valoresTablero,
     );
   }
 
@@ -65,9 +70,21 @@ class ResumenJugador {
         'confirmoAccionActual': confirmoAccionActual,
         if (segundosReconexionRestantes != null)
           'segundosReconexionRestantes': segundosReconexionRestantes,
+        if (valoresTablero.isNotEmpty)
+          'valoresTablero': {
+            for (final e in valoresTablero.entries) e.key.clave: e.value,
+          },
       };
 
   factory ResumenJugador.fromJson(Map<String, dynamic> json) {
+    final rawTablero =
+        (json['valoresTablero'] as Map<String, dynamic>?) ?? const {};
+    final tablero = <PosicionMapa, int>{};
+    for (final entry in rawTablero.entries) {
+      tablero[PosicionMapa.desdeClave(entry.key)] =
+          (entry.value as num).toInt();
+    }
+
     return ResumenJugador(
       id: json['id'] as String,
       apodo: json['apodo'] as String,
@@ -82,6 +99,7 @@ class ResumenJugador {
       confirmoAccionActual: (json['confirmoAccionActual'] as bool?) ?? false,
       segundosReconexionRestantes:
           (json['segundosReconexionRestantes'] as num?)?.toInt(),
+      valoresTablero: tablero,
     );
   }
 }
