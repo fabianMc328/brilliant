@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../bloc/lobby_bloc.dart';
 import '../bloc/lobby_estado.dart';
@@ -146,11 +147,25 @@ class _DialogoChatMultijugadorState extends State<DialogoChatMultijugador> {
     }
   }
 
+  static const List<String> _frasesRapidas = [
+    '¡Buena jugada! 👏',
+    '¡Qué suerte! 🎲',
+    '¡Apúrate! ⏳',
+    '¡Casi gano! 🔥',
+    '¡GG! 🏆',
+  ];
+
   void _enviar() {
     final texto = _controladorTexto.text.trim();
     if (texto.isEmpty) return;
+    HapticFeedback.lightImpact();
     widget.onEnviarMensaje(texto);
     _controladorTexto.clear();
+  }
+
+  void _enviarFraseRapida(String frase) {
+    HapticFeedback.selectionClick();
+    widget.onEnviarMensaje(frase);
   }
 
   @override
@@ -283,6 +298,43 @@ class _DialogoChatMultijugadorState extends State<DialogoChatMultijugador> {
                       );
                     },
                   ),
+          ),
+
+          // Mensajes rápidos de 1 toque
+          Container(
+            key: const Key('fila_mensajes_rapidos_chat'),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50.withValues(alpha: 0.45),
+              border: Border(top: BorderSide(color: Colors.grey.shade200)),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(_frasesRapidas.length, (i) {
+                  final frase = _frasesRapidas[i];
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ActionChip(
+                      key: Key('chip_chat_rapido_$i'),
+                      label: Text(
+                        frase,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.blue.shade900,
+                        ),
+                      ),
+                      backgroundColor: Colors.white,
+                      side: BorderSide(color: Colors.blue.shade200),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _enviarFraseRapida(frase),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
 
           // Barra inferior de envío

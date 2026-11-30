@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../juego_estado.dart';
 import '../widget_dado.dart';
 
@@ -25,6 +26,8 @@ class PanelDados extends StatelessWidget {
         (state.anclaSeleccionada != null && state.numeroAColocar == state.dado1);
     final bool dado2EsNumeroAColocar = state.indiceDadoSeleccionado == 2 ||
         (state.anclaSeleccionada != null && state.numeroAColocar == state.dado2);
+    final bool dado1EsAncla = !dado1EsNumeroAColocar && dado2EsNumeroAColocar;
+    final bool dado2EsAncla = !dado2EsNumeroAColocar && dado1EsNumeroAColocar;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
@@ -59,24 +62,32 @@ class PanelDados extends StatelessWidget {
                     WidgetDado(
                       key: const Key('dado_1'),
                       valor: state.dado1,
-                      seleccionado: state.indiceDadoSeleccionado == 1,
+                      seleccionado:
+                          state.indiceDadoSeleccionado == 1 || dado1EsAncla,
                       esNumeroAColocar: dado1EsNumeroAColocar,
                       tamano: 48,
                       onTap: (onSeleccionarDado != null &&
                               !state.debeTirarDados &&
                               !state.partidaTerminada)
-                          ? () => onSeleccionarDado!(1, state.dado1)
+                          ? () {
+                              HapticFeedback.selectionClick();
+                              onSeleccionarDado!(1, state.dado1);
+                            }
                           : null,
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      dado1EsNumeroAColocar ? 'A colocar' : 'Dado 1',
+                      dado1EsNumeroAColocar
+                          ? 'A colocar'
+                          : (dado1EsAncla ? 'Ancla' : 'Dado 1'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                         color: dado1EsNumeroAColocar
                             ? Colors.blue.shade700
-                            : Colors.grey.shade600,
+                            : (dado1EsAncla
+                                ? Colors.amber.shade800
+                                : Colors.grey.shade600),
                       ),
                     ),
                   ],
@@ -88,24 +99,32 @@ class PanelDados extends StatelessWidget {
                     WidgetDado(
                       key: const Key('dado_2'),
                       valor: state.dado2,
-                      seleccionado: state.indiceDadoSeleccionado == 2,
+                      seleccionado:
+                          state.indiceDadoSeleccionado == 2 || dado2EsAncla,
                       esNumeroAColocar: dado2EsNumeroAColocar,
                       tamano: 48,
                       onTap: (onSeleccionarDado != null &&
                               !state.debeTirarDados &&
                               !state.partidaTerminada)
-                          ? () => onSeleccionarDado!(2, state.dado2)
+                          ? () {
+                              HapticFeedback.selectionClick();
+                              onSeleccionarDado!(2, state.dado2);
+                            }
                           : null,
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      dado2EsNumeroAColocar ? 'A colocar' : 'Dado 2',
+                      dado2EsNumeroAColocar
+                          ? 'A colocar'
+                          : (dado2EsAncla ? 'Ancla' : 'Dado 2'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                         color: dado2EsNumeroAColocar
                             ? Colors.blue.shade700
-                            : Colors.grey.shade600,
+                            : (dado2EsAncla
+                                ? Colors.amber.shade800
+                                : Colors.grey.shade600),
                       ),
                     ),
                   ],

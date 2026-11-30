@@ -14,6 +14,16 @@ class BarraMarcadorJugadores extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool tiempoCritico =
+        sala.segundosRestantes > 0 && sala.segundosRestantes <= 10;
+    final double fraccionTiempo =
+        (sala.segundosRestantes / 60.0).clamp(0.0, 1.0);
+    final Color colorBarraTiempo = tiempoCritico
+        ? Colors.red.shade600
+        : (sala.segundosRestantes <= 20
+            ? Colors.amber.shade700
+            : Colors.blue.shade600);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 3.0),
       child: Container(
@@ -22,62 +32,112 @@ class BarraMarcadorJugadores extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.blueGrey.shade100, width: 1.2),
+          border: Border.all(
+            color: tiempoCritico
+                ? Colors.red.shade300
+                : Colors.blueGrey.shade100,
+            width: tiempoCritico ? 1.5 : 1.2,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.emoji_events_rounded,
-                      size: 15, color: Colors.amber.shade700),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Meta: ${sala.metaPuntos} pts',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.emoji_events_rounded,
+                            size: 15, color: Colors.amber.shade700),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Meta: ${sala.metaPuntos} pts',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Icon(Icons.casino_outlined,
+                            size: 14, color: Colors.blueGrey.shade600),
+                        const SizedBox(width: 3),
+                        Text(
+                          sala.fase == FaseSala.configurandoIniciales
+                              ? 'Fase Inicial'
+                              : 'Ronda ${sala.rondaActual}',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.blueGrey.shade700,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Icon(Icons.casino_outlined,
-                      size: 14, color: Colors.blueGrey.shade600),
-                  const SizedBox(width: 3),
-                  Text(
-                    sala.fase == FaseSala.configurandoIniciales
-                        ? 'Fase Inicial'
-                        : 'Ronda ${sala.rondaActual}',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.blueGrey.shade700,
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: tiempoCritico
+                        ? Colors.red.shade50
+                        : Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: tiempoCritico
+                          ? Colors.red.shade300
+                          : Colors.blue.shade200,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Icon(Icons.timer_outlined,
-                      size: 14, color: Colors.blue.shade700),
-                  const SizedBox(width: 3),
-                  Text(
-                    '${sala.segundosRestantes}s',
-                    key: const Key('texto_reloj_ronda'),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: sala.segundosRestantes <= 10
-                          ? Colors.red.shade700
-                          : Colors.blue.shade800,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        tiempoCritico
+                            ? Icons.alarm_rounded
+                            : Icons.timer_outlined,
+                        size: 13,
+                        color: tiempoCritico
+                            ? Colors.red.shade700
+                            : Colors.blue.shade700,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${sala.segundosRestantes}s',
+                        key: const Key('texto_reloj_ronda'),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                          color: tiempoCritico
+                              ? Colors.red.shade700
+                              : Colors.blue.shade800,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                key: const Key('barra_tiempo_ronda'),
+                value: fraccionTiempo,
+                minHeight: 3.0,
+                backgroundColor: Colors.blueGrey.shade100,
+                valueColor: AlwaysStoppedAnimation<Color>(colorBarraTiempo),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -95,6 +155,7 @@ class BarraMarcadorJugadores extends StatelessWidget {
                       jugador: j,
                       esYo: esYo,
                       vaLider: vaLider,
+                      metaPuntos: sala.metaPuntos,
                     ),
                   );
                 }).toList(),
@@ -111,11 +172,13 @@ class _ChipJugadorMarcador extends StatelessWidget {
   final ResumenJugador jugador;
   final bool esYo;
   final bool vaLider;
+  final int metaPuntos;
 
   const _ChipJugadorMarcador({
     required this.jugador,
     required this.esYo,
     required this.vaLider,
+    required this.metaPuntos,
   });
 
   @override
@@ -125,6 +188,13 @@ class _ChipJugadorMarcador extends StatelessWidget {
         jugador.participacion == EstadoParticipacion.abandonado;
     final bool reconectando =
         jugador.participacion == EstadoParticipacion.reconectando;
+    final bool cercaDeMeta = !retirado &&
+        metaPuntos > 0 &&
+        jugador.puntuacion > 0 &&
+        (metaPuntos - jugador.puntuacion) <= 5;
+    final double progresoMeta = metaPuntos > 0
+        ? (jugador.puntuacion / metaPuntos).clamp(0.0, 1.0)
+        : 0.0;
 
     Color colorBorde = esYo
         ? Colors.blue.shade600
@@ -147,72 +217,110 @@ class _ChipJugadorMarcador extends StatelessWidget {
             : (vaLider ? const Color(0xFFD97706) : const Color(0xFF0F172A)));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: colorFondo,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorBorde, width: esYo || vaLider ? 1.7 : 1.0),
+        border: Border.all(
+          color: cercaDeMeta && !esYo ? Colors.deepOrange.shade400 : colorBorde,
+          width: esYo || vaLider || cercaDeMeta ? 1.7 : 1.0,
+        ),
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (retirado)
-            Icon(Icons.flag_rounded, size: 13, color: Colors.red.shade400)
-          else if (reconectando)
-            Icon(Icons.wifi_off_rounded, size: 13, color: Colors.amber.shade800)
-          else if (vaLider)
-            Icon(Icons.emoji_events_rounded,
-                size: 14, color: Colors.amber.shade700)
-          else if (jugador.confirmoAccionActual)
-            const Icon(Icons.check_circle, size: 13, color: Color(0xFF059669))
-          else
-            Icon(Icons.schedule_rounded,
-                size: 13, color: Colors.blueGrey.shade400),
-          const SizedBox(width: 5),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                esYo ? '${jugador.apodo} (Tú)' : jugador.apodo,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: esYo ? FontWeight.w900 : FontWeight.w700,
-                  decoration: retirado ? TextDecoration.lineThrough : null,
-                  color: retirado
-                      ? Colors.grey.shade600
-                      : const Color(0xFF0F172A),
-                ),
+              if (retirado)
+                Icon(Icons.flag_rounded, size: 13, color: Colors.red.shade400)
+              else if (reconectando)
+                Icon(Icons.wifi_off_rounded,
+                    size: 13, color: Colors.amber.shade800)
+              else if (cercaDeMeta)
+                Icon(Icons.local_fire_department_rounded,
+                    size: 14, color: Colors.deepOrange.shade600)
+              else if (vaLider)
+                Icon(Icons.emoji_events_rounded,
+                    size: 14, color: Colors.amber.shade700)
+              else if (jugador.confirmoAccionActual)
+                const Icon(Icons.check_circle,
+                    size: 13, color: Color(0xFF059669))
+              else
+                Icon(Icons.schedule_rounded,
+                    size: 13, color: Colors.blueGrey.shade400),
+              const SizedBox(width: 5),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    esYo ? '${jugador.apodo} (Tú)' : jugador.apodo,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: esYo ? FontWeight.w900 : FontWeight.w700,
+                      decoration: retirado ? TextDecoration.lineThrough : null,
+                      color: retirado
+                          ? Colors.grey.shade600
+                          : const Color(0xFF0F172A),
+                    ),
+                  ),
+                  Text(
+                    reconectando
+                        ? (jugador.segundosReconexionRestantes != null
+                            ? 'Reconectando (${jugador.segundosReconexionRestantes}s)'
+                            : 'Reconectando...')
+                        : '${jugador.regionesCompletadas} reg.',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight:
+                          reconectando ? FontWeight.w800 : FontWeight.w600,
+                      color: reconectando
+                          ? Colors.amber.shade900
+                          : Colors.blueGrey.shade600,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                reconectando
-                    ? (jugador.segundosReconexionRestantes != null
-                        ? 'Reconectando (${jugador.segundosReconexionRestantes}s)'
-                        : 'Reconectando...')
-                    : '${jugador.regionesCompletadas} reg.',
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: reconectando ? FontWeight.w800 : FontWeight.w600,
-                  color: reconectando
-                      ? Colors.amber.shade900
-                      : Colors.blueGrey.shade600,
+              const SizedBox(width: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: colorBadgePuntos,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${jugador.puntuacion} pts',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: colorBadgePuntos,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${jugador.puntuacion} pts',
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
+          const SizedBox(height: 4),
+          SizedBox(
+            width: 112,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                key: Key('barra_progreso_meta_${jugador.id}'),
+                value: progresoMeta,
+                minHeight: 3.0,
+                backgroundColor: Colors.blueGrey.shade100,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  retirado
+                      ? Colors.grey.shade400
+                      : (cercaDeMeta
+                          ? Colors.deepOrange.shade500
+                          : (vaLider
+                              ? Colors.amber.shade700
+                              : Colors.blue.shade600)),
+                ),
               ),
             ),
           ),

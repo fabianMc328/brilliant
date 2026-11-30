@@ -221,6 +221,8 @@ void main() {
 
       expect(find.byKey(const Key('multi_dado_1')), findsOneWidget);
       expect(find.byKey(const Key('barra_marcador_jugadores')), findsOneWidget);
+      expect(find.byKey(const Key('barra_tiempo_ronda')), findsOneWidget);
+      expect(find.byKey(const Key('barra_progreso_meta_j1')), findsOneWidget);
 
       // Simular reconexión en curso -> aparece banner_reconectando (con spinner animado, usar pump)
       repo.emitirEstadoConexion(
@@ -264,6 +266,14 @@ void main() {
 
       expect(find.byKey(const Key('vista_podio_multijugador')), findsOneWidget);
       expect(find.text('¡Victoria Brillante!'), findsOneWidget);
+
+      // Tocar a un jugador en el podio abre el modal con su mapa 7x7 de regiones
+      await tester.tap(find.byKey(const Key('item_podio_jugador_j1')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('dialogo_inspeccion_jugador_j1')),
+        findsOneWidget,
+      );
     });
 
     testWidgets(

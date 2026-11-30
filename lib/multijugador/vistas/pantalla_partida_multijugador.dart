@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../casilla_juego.dart';
@@ -526,9 +527,23 @@ class _PantallaPartidaMultijugadorState
         final col = index % 7;
         final coord = Coordenada(fila, col);
         final celda = state.tableroLocal.celdas[coord];
+        final regionId = celda?.region.id;
         final color = celda?.region.tipo.color ?? Colors.grey;
         final esEstrella = estrellas.contains(coord);
         final valor = state.estrellasBorrador[coord];
+
+        final bordeSup = fila > 0 &&
+            state.tableroLocal.celdas[Coordenada(fila - 1, col)]?.region.id !=
+                regionId;
+        final bordeInf = fila < 6 &&
+            state.tableroLocal.celdas[Coordenada(fila + 1, col)]?.region.id !=
+                regionId;
+        final bordeIzq = col > 0 &&
+            state.tableroLocal.celdas[Coordenada(fila, col - 1)]?.region.id !=
+                regionId;
+        final bordeDer = col < 6 &&
+            state.tableroLocal.celdas[Coordenada(fila, col + 1)]?.region.id !=
+                regionId;
 
         return GestureDetector(
           key: ValueKey('multi_casilla_${fila}_$col'),
@@ -536,6 +551,7 @@ class _PantallaPartidaMultijugadorState
             if (esEstrella &&
                 !state.sala.yaConfirmeEnRonda &&
                 !state.sala.yaConcedi) {
+              HapticFeedback.selectionClick();
               _abrirSelectorEstrella(context, coord, state);
             }
           },
@@ -548,6 +564,10 @@ class _PantallaPartidaMultijugadorState
                     valor != null ? EstadoCasilla.usado : EstadoCasilla.sinUsar,
                 valor: valor,
                 tieneEstrella: esEstrella,
+                bordeSuperiorRegion: bordeSup,
+                bordeInferiorRegion: bordeInf,
+                bordeIzquierdoRegion: bordeIzq,
+                bordeDerechoRegion: bordeDer,
               ),
               if (esEstrella && valor == null)
                 const FittedBox(
@@ -758,7 +778,7 @@ class _PantallaPartidaMultijugadorState
                       horizontal: 12.0, vertical: 5.0),
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
@@ -767,37 +787,110 @@ class _PantallaPartidaMultijugadorState
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            WidgetDado(
-                              key: const Key('multi_dado_1'),
-                              valor: d1,
-                              seleccionado: state.indiceDadoSeleccionado == 1,
-                              esNumeroAColocar: state.indiceDadoSeleccionado == 1 || dado1Colocar,
-                              tamano: 44,
-                              onTap: state.puedeInteractuarConTablero
-                                  ? () => context
-                                      .read<PartidaMultijugadorBloc>()
-                                      .add(SeleccionarDadoMultijugador(
-                                          indiceDado: 1, valor: d1))
-                                  : null,
-                            ),
-                            const SizedBox(width: 8),
-                            WidgetDado(
-                              key: const Key('multi_dado_2'),
-                              valor: d2,
-                              seleccionado: state.indiceDadoSeleccionado == 2,
-                              esNumeroAColocar: state.indiceDadoSeleccionado == 2 || dado2Colocar,
-                              tamano: 44,
-                              onTap: state.puedeInteractuarConTablero
-                                  ? () => context
-                                      .read<PartidaMultijugadorBloc>()
-                                      .add(SeleccionarDadoMultijugador(
-                                          indiceDado: 2, valor: d2))
-                                  : null,
-                            ),
-                          ],
+                        Builder(
+                          builder: (context) {
+                            final d1EsColocar =
+                                state.indiceDadoSeleccionado == 1 ||
+                                    dado1Colocar;
+                            final d2EsColocar =
+                                state.indiceDadoSeleccionado == 2 ||
+                                    dado2Colocar;
+                            final d1EsAncla = !d1EsColocar && d2EsColocar;
+                            final d2EsAncla = !d2EsColocar && d1EsColocar;
+
+                            return Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    WidgetDado(
+                                      key: const Key('multi_dado_1'),
+                                      valor: d1,
+                                      seleccionado:
+                                          state.indiceDadoSeleccionado == 1 ||
+                                              d1EsAncla,
+                                      esNumeroAColocar: d1EsColocar,
+                                      tamano: 42,
+                                      onTap: state.puedeInteractuarConTablero
+                                          ? () {
+                                              HapticFeedback.selectionClick();
+                                              context
+                                                  .read<
+                                                      PartidaMultijugadorBloc>()
+                                                  .add(
+                                                    SeleccionarDadoMultijugador(
+                                                      indiceDado: 1,
+                                                      valor: d1,
+                                                    ),
+                                                  );
+                                            }
+                                          : null,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      d1EsColocar
+                                          ? 'A colocar'
+                                          : (d1EsAncla ? 'Ancla' : 'Dado 1'),
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: d1EsColocar
+                                            ? Colors.blue.shade700
+                                            : (d1EsAncla
+                                                ? Colors.amber.shade800
+                                                : Colors.grey.shade600),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    WidgetDado(
+                                      key: const Key('multi_dado_2'),
+                                      valor: d2,
+                                      seleccionado:
+                                          state.indiceDadoSeleccionado == 2 ||
+                                              d2EsAncla,
+                                      esNumeroAColocar: d2EsColocar,
+                                      tamano: 42,
+                                      onTap: state.puedeInteractuarConTablero
+                                          ? () {
+                                              HapticFeedback.selectionClick();
+                                              context
+                                                  .read<
+                                                      PartidaMultijugadorBloc>()
+                                                  .add(
+                                                    SeleccionarDadoMultijugador(
+                                                      indiceDado: 2,
+                                                      valor: d2,
+                                                    ),
+                                                  );
+                                            }
+                                          : null,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      d2EsColocar
+                                          ? 'A colocar'
+                                          : (d2EsAncla ? 'Ancla' : 'Dado 2'),
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: d2EsColocar
+                                            ? Colors.blue.shade700
+                                            : (d2EsAncla
+                                                ? Colors.amber.shade800
+                                                : Colors.grey.shade600),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -885,8 +978,22 @@ class _PantallaPartidaMultijugadorState
         final col = index % 7;
         final coord = Coordenada(fila, col);
         final celda = state.tableroLocal.celdas[coord];
+        final regionId = celda?.region.id;
         final color = celda?.region.tipo.color ?? Colors.grey;
         final valor = celda?.valor;
+
+        final bordeSup = fila > 0 &&
+            state.tableroLocal.celdas[Coordenada(fila - 1, col)]?.region.id !=
+                regionId;
+        final bordeInf = fila < 6 &&
+            state.tableroLocal.celdas[Coordenada(fila + 1, col)]?.region.id !=
+                regionId;
+        final bordeIzq = col > 0 &&
+            state.tableroLocal.celdas[Coordenada(fila, col - 1)]?.region.id !=
+                regionId;
+        final bordeDer = col < 6 &&
+            state.tableroLocal.celdas[Coordenada(fila, col + 1)]?.region.id !=
+                regionId;
 
         final esAnclaSeleccionada = coord == state.anclaSeleccionada;
         final esAnclaElegible =
@@ -919,10 +1026,12 @@ class _PantallaPartidaMultijugadorState
               return;
             }
             if (esLugarValido) {
+              HapticFeedback.lightImpact();
               context
                   .read<PartidaMultijugadorBloc>()
                   .add(ColocarNumeroMultijugador(coord));
             } else if (elegibles.contains(coord)) {
+              HapticFeedback.selectionClick();
               if (esAnclaSeleccionada) {
                 context
                     .read<PartidaMultijugadorBloc>()
@@ -954,6 +1063,10 @@ class _PantallaPartidaMultijugadorState
             esLugarValido: esLugarValido,
             valorPreview: esLugarValido ? state.numeroAColocar : null,
             tieneEstrella: state.nivel.casillasIniciales.contains(coord),
+            bordeSuperiorRegion: bordeSup,
+            bordeInferiorRegion: bordeInf,
+            bordeIzquierdoRegion: bordeIzq,
+            bordeDerechoRegion: bordeDer,
           ),
         );
       },

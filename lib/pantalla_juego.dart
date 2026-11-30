@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'autenticacion/bloc/auth_bloc.dart';
@@ -35,6 +38,16 @@ class _PantallaJuegoState extends State<PantallaJuego> {
   late final List<List<Color>> coloresTablero;
   late final List<Coordenada> casillasIniciales;
   bool _dialogoFinMostrado = false;
+  int _regionesCompletadasPrevias = 0;
+  int _puntosPrevios = 0;
+  String? _avisoCelebracionRegion;
+  Timer? _timerCelebracion;
+
+  @override
+  void dispose() {
+    _timerCelebracion?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -142,6 +155,12 @@ class _PantallaJuegoState extends State<PantallaJuego> {
     final apodo = _obtenerApodoAutenticado(context);
     final enPruebas =
         WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (!enPruebas) {
+      ServicioRankings.guardarMejorPuntajePorNivel(
+        nivelId: state.nivel.id,
+        puntaje: state.puntuacionTotal,
+      );
+    }
     if (apodo != null && apodo.isNotEmpty && !enPruebas) {
       const ServicioRankings().registrarPuntajeSolitario(
         apodo: apodo,
@@ -289,6 +308,31 @@ class _PantallaJuegoState extends State<PantallaJuego> {
       listener: (context, state) {
         if (state is JuegoEsperandoValoresIniciales) {
           _dialogoFinMostrado = false;
+          _regionesCompletadasPrevias = 0;
+          _puntosPrevios = 0;
+          _avisoCelebracionRegion = null;
+        }
+        if (state is JuegoEnProgreso) {
+          final nuevasCompletadas = state.regionesCompletadasIds.length;
+          if (nuevasCompletadas > _regionesCompletadasPrevias) {
+            final deltaPts = state.puntuacionTotal - _puntosPrevios;
+            HapticFeedback.mediumImpact();
+            _timerCelebracion?.cancel();
+            setState(() {
+              _avisoCelebracionRegion = deltaPts > 0
+                  ? '¡Región completada! +$deltaPts pts'
+                  : '¡Región completada!';
+            });
+            _timerCelebracion = Timer(const Duration(milliseconds: 2200), () {
+              if (mounted) {
+                setState(() {
+                  _avisoCelebracionRegion = null;
+                });
+              }
+            });
+          }
+          _regionesCompletadasPrevias = nuevasCompletadas;
+          _puntosPrevios = state.puntuacionTotal;
         }
         if (state is JuegoEnProgreso &&
             state.partidaTerminada &&
@@ -446,6 +490,32 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                               final fila = index ~/ 7;
                               final columna = index % 7;
                               final coord = Coordenada(fila, columna);
+                              final celdaRef = tableroRef.celdas[coord];
+                              final regionId = celdaRef?.region.id;
+                              final bordeSup = fila > 0 &&
+                                  tableroRef
+                                          .celdas[Coordenada(fila - 1, columna)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeInf = fila < 6 &&
+                                  tableroRef
+                                          .celdas[Coordenada(fila + 1, columna)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeIzq = columna > 0 &&
+                                  tableroRef
+                                          .celdas[Coordenada(fila, columna - 1)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeDer = columna < 6 &&
+                                  tableroRef
+                                          .celdas[Coordenada(fila, columna + 1)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
                               final esInicial =
                                   casillasIniciales.contains(coord);
                               final valor = valoresActuales[coord];
@@ -466,6 +536,7 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                                 key: ValueKey('casilla_${fila}_$columna'),
                                 onTapDown: (details) {
                                   if (esInicial && estadoInicial != null) {
+                                    HapticFeedback.selectionClick();
                                     _abrirSelectorValorInicial(
                                         context, coord, estadoInicial);
                                   } else if (!esInicial) {
@@ -485,6 +556,10 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                                           ? EstadoCasilla.usado
                                           : EstadoCasilla.sinUsar,
                                       valor: valor,
+                                      bordeSuperiorRegion: bordeSup,
+                                      bordeInferiorRegion: bordeInf,
+                                      bordeIzquierdoRegion: bordeIzq,
+                                      bordeDerechoRegion: bordeDer,
                                     ),
                                     if (iconoEstrella != null) iconoEstrella,
                                   ],
@@ -644,6 +719,40 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                 // Mensaje de ayuda
                 BannerInstruccion(state: state),
 
+                if (_avisoCelebracionRegion != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 2.0),
+                    child: Container(
+                      key: const Key('aviso_celebracion_region_solitario'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade100,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.amber.shade400),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded,
+                              size: 16, color: Colors.amber.shade900),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              _avisoCelebracionRegion!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.amber.shade900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                 // Tablero 7x7
                 Expanded(
                   flex: esPantallaBaja ? 0 : 1,
@@ -670,6 +779,31 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                               final columna = index % 7;
                               final coord = Coordenada(fila, columna);
                               final celda = state.tablero.celdas[coord];
+                              final regionId = celda?.region.id;
+                              final bordeSup = fila > 0 &&
+                                  state.tablero
+                                          .celdas[Coordenada(fila - 1, columna)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeInf = fila < 6 &&
+                                  state.tablero
+                                          .celdas[Coordenada(fila + 1, columna)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeIzq = columna > 0 &&
+                                  state.tablero
+                                          .celdas[Coordenada(fila, columna - 1)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
+                              final bordeDer = columna < 6 &&
+                                  state.tablero
+                                          .celdas[Coordenada(fila, columna + 1)]
+                                          ?.region
+                                          .id !=
+                                      regionId;
 
                               final colorBase = celda?.region.tipo.color ??
                                   coloresTablero[fila][columna];
@@ -703,11 +837,13 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                                       'Presiona "Tirar Dados Obligatorio" para avanzar de turno.',
                                     );
                                   } else if (esLugarValido) {
+                                    HapticFeedback.lightImpact();
                                     context
                                         .read<JuegoBloc>()
                                         .add(ColocarNumero(coord));
                                   } else if (state.anclasElegibles
                                       .contains(coord)) {
+                                    HapticFeedback.selectionClick();
                                     if (esAnclaSeleccionada) {
                                       context
                                           .read<JuegoBloc>()
@@ -750,6 +886,10 @@ class _PantallaJuegoState extends State<PantallaJuego> {
                                   valorPreview:
                                       esLugarValido ? state.numeroAColocar : null,
                                   tieneEstrella: nivelActivo.casillasIniciales.contains(coord),
+                                  bordeSuperiorRegion: bordeSup,
+                                  bordeInferiorRegion: bordeInf,
+                                  bordeIzquierdoRegion: bordeIzq,
+                                  bordeDerechoRegion: bordeDer,
                                 ),
                               );
                             },

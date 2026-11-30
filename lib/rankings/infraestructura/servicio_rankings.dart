@@ -17,8 +17,52 @@ class ServicioRankings {
   static const String claveRespaldoCuentas =
       'brilliant_respaldo_cuentas_hibrido_v1';
   static const String claveCacheRankings = 'brilliant_cache_tabla_rankings_v1';
+  static const String claveRecordsPorNivel = 'brilliant_records_por_nivel_v1';
   static const String _claveUrlServidor = 'brilliant_url_servidor_multi_v1';
   static const String _claveTokenSesion = 'brilliant_auth_token_srv_v1';
+
+  /// Calcula la cantidad de estrellas (0 a 3) ganadas en un nivel según el mejor puntaje.
+  static int calcularEstrellasNivel(int mejorPuntaje) {
+    if (mejorPuntaje >= 30) return 3;
+    if (mejorPuntaje >= 18) return 2;
+    if (mejorPuntaje >= 8) return 1;
+    return 0;
+  }
+
+  /// Guarda el mejor puntaje local logrado en un tablero específico (`nivel_1`..`nivel_4`).
+  static Future<void> guardarMejorPuntajePorNivel({
+    required String nivelId,
+    required int puntaje,
+    SharedPreferences? preferences,
+  }) async {
+    if (nivelId.trim().isEmpty || puntaje <= 0) return;
+    final prefs = preferences ?? await SharedPreferences.getInstance();
+    final actuales = await obtenerMejoresPuntajesPorNivel(preferences: prefs);
+    final previo = actuales[nivelId] ?? 0;
+    if (puntaje > previo) {
+      actuales[nivelId] = puntaje;
+      await prefs.setString(claveRecordsPorNivel, jsonEncode(actuales));
+    }
+  }
+
+  /// Obtiene el mapa `{nivelId: mejorPuntaje}` guardado en `SharedPreferences`.
+  static Future<Map<String, int>> obtenerMejoresPuntajesPorNivel({
+    SharedPreferences? preferences,
+  }) async {
+    try {
+      final prefs = preferences ?? await SharedPreferences.getInstance();
+      final raw = prefs.getString(claveRecordsPorNivel);
+      if (raw == null || raw.trim().isEmpty) return <String, int>{};
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return <String, int>{};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.value is num) entry.key: (entry.value as num).toInt(),
+      };
+    } catch (_) {
+      return <String, int>{};
+    }
+  }
 
   final SharedPreferences? _prefsInyectadas;
   final Future<String?> Function()? _resolverUrlServidor;

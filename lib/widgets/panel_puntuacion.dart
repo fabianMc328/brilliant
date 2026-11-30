@@ -262,6 +262,9 @@ class PanelPuntuacion extends StatelessWidget {
     final Map<Type, int> completadasPorTipo = {};
     final Map<Type, int> totalPorTipo = {};
     final Map<Type, Tipo> tiposUnicos = {};
+    final int casillasOcupadas = state.tablero.celdas.values
+        .where((c) => !c.estaVacia)
+        .length;
 
     for (final reg in regiones) {
       final tipoRuntime = reg.tipo.runtimeType;
@@ -343,32 +346,64 @@ class PanelPuntuacion extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Turno
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.blue.shade200),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.flag_outlined,
-                          size: 15, color: Colors.blue.shade700),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Turno ${state.turno}',
-                        key: const Key('texto_turno'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade800,
-                        ),
+                // Casillas ocupadas y Turno
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.blueGrey.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.blueGrey.shade200),
                       ),
-                    ],
-                  ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.grid_on_rounded,
+                              size: 13, color: Colors.blueGrey.shade700),
+                          const SizedBox(width: 3),
+                          Text(
+                            '$casillasOcupadas/49',
+                            key: const Key('texto_casillas_ocupadas'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.blueGrey.shade800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.blue.shade200),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.flag_outlined,
+                              size: 15, color: Colors.blue.shade700),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Turno ${state.turno}',
+                            key: const Key('texto_turno'),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue.shade800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

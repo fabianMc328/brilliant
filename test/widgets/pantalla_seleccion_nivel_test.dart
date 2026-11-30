@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:brilliant/pantalla_seleccion_nivel.dart';
+import 'package:brilliant/rankings/infraestructura/servicio_rankings.dart';
 
 void main() {
   group('Pantalla de Selección de Nivel', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
     testWidgets('Muestra los 4 niveles con sus títulos y dificultades',
         (tester) async {
+      await ServicioRankings.guardarMejorPuntajePorNivel(
+        nivelId: 'nivel_1',
+        puntaje: 32,
+      );
+
       await tester.pumpWidget(
         const MaterialApp(
           home: PantallaSeleccionNivel(),
@@ -18,6 +29,11 @@ void main() {
       expect(find.text('Nivel 2'), findsOneWidget);
       expect(find.text('Nivel 3'), findsOneWidget);
       expect(find.text('Nivel 4'), findsOneWidget);
+      expect(
+        find.byKey(const Key('estrellas_medalla_nivel_1')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Récord: 32 pts'), findsOneWidget);
 
       expect(find.text('Fácil'), findsOneWidget);
       expect(find.text('Intermedio'), findsOneWidget);

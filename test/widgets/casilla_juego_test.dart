@@ -49,6 +49,7 @@ void main() {
 
       expect(find.text('2'), findsNothing);
       expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+      expect(find.byKey(const Key('preview_dado_casilla_valida')), findsOneWidget);
       expect(find.byType(AnimatedContainer), findsOneWidget);
     });
 
@@ -71,6 +72,7 @@ void main() {
       );
 
       expect(find.byType(Container), findsWidgets);
+      expect(find.byKey(const Key('indicador_ancla_elegible')), findsOneWidget);
     });
 
     testWidgets('La casilla vacía se mantiene limpia sin texto de reglas', (tester) async {

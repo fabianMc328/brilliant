@@ -5,11 +5,34 @@ import 'juego_bloc.dart';
 import 'niveles/catalogo_niveles.dart';
 import 'niveles/nivel_definicion.dart';
 import 'pantalla_juego.dart';
+import 'rankings/infraestructura/servicio_rankings.dart';
 import 'region.dart';
 
 // Pantalla para elegir el nivel antes de jugar.
-class PantallaSeleccionNivel extends StatelessWidget {
+class PantallaSeleccionNivel extends StatefulWidget {
   const PantallaSeleccionNivel({super.key});
+
+  @override
+  State<PantallaSeleccionNivel> createState() => _PantallaSeleccionNivelState();
+}
+
+class _PantallaSeleccionNivelState extends State<PantallaSeleccionNivel> {
+  Map<String, int> _recordsPorNivel = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarRecords();
+  }
+
+  Future<void> _cargarRecords() async {
+    final records = await ServicioRankings.obtenerMejoresPuntajesPorNivel();
+    if (mounted) {
+      setState(() {
+        _recordsPorNivel = records;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +90,9 @@ class PantallaSeleccionNivel extends StatelessWidget {
                   final nivel = niveles[index];
                   return _TarjetaNivel(
                     nivel: nivel,
-                    onTap: () {
-                      Navigator.of(context).push(
+                    mejorPuntaje: _recordsPorNivel[nivel.id] ?? 0,
+                    onTap: () async {
+                      await Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => BlocProvider(
                             create: (context) => JuegoBloc(),
@@ -76,6 +100,7 @@ class PantallaSeleccionNivel extends StatelessWidget {
                           ),
                         ),
                       );
+                      await _cargarRecords();
                     },
                   );
                 },
@@ -91,10 +116,12 @@ class PantallaSeleccionNivel extends StatelessWidget {
 // Tarjeta de cada nivel en la lista.
 class _TarjetaNivel extends StatelessWidget {
   final NivelDefinicion nivel;
+  final int mejorPuntaje;
   final VoidCallback onTap;
 
   const _TarjetaNivel({
     required this.nivel,
+    this.mejorPuntaje = 0,
     required this.onTap,
   });
 
@@ -116,6 +143,8 @@ class _TarjetaNivel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorDif = _obtenerColorDificultad(nivel.dificultad);
+    final estrellasGanadas =
+        ServicioRankings.calcularEstrellasNivel(mejorPuntaje);
 
     return InkWell(
       key: ValueKey('tarjeta_nivel_${nivel.numero}'),
@@ -178,6 +207,21 @@ class _TarjetaNivel extends StatelessWidget {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 6),
+                        Row(
+                          key: Key('estrellas_medalla_nivel_${nivel.numero}'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(3, (i) {
+                            final activa = i < estrellasGanadas;
+                            return Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: activa
+                                  ? Colors.amber.shade600
+                                  : Colors.blueGrey.shade200,
+                            );
+                          }),
+                        ),
                       ],
                     ),
                   ),
@@ -200,12 +244,16 @@ class _TarjetaNivel extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          '${nivel.regiones.length} regiones • 6 estrellas',
+                          mejorPuntaje > 0
+                              ? '${nivel.regiones.length} regiones • Récord: $mejorPuntaje pts'
+                              : '${nivel.regiones.length} regiones • 6 estrellas',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Colors.blueGrey.shade600,
+                            color: mejorPuntaje > 0
+                                ? Colors.amber.shade900
+                                : Colors.blueGrey.shade600,
                           ),
                         ),
                       ),
